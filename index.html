@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스키장 캐릭터 만들기</title>
+<meta name="description" content="포즈와 옷, 장비, 배경을 골라 나만의 픽셀 스키 친구를 꾸며 보세요.">
+<meta property="og:title" content="스키장 캐릭터 만들기">
+<meta property="og:description" content="포즈와 옷, 장비, 배경을 골라 나만의 픽셀 스키 친구를 꾸며 보세요.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Do+Hyeon&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&family=Gaegu:wght@700&family=Gamja+Flower&family=Yeon+Sung&family=Song+Myung&family=Nanum+Pen+Script&family=East+Sea+Dokdo&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom toy: a bright pixel game, big targets for students
+   IDEA a pixel ski game's character select screen: inventory slots and a slope stage
+   PICTURE the live pixel skier on a pixel slope, drawn large on a canvas
+   COLOUR snow white ground, piste blue band, safety orange accent, navy pixel outlines
+   TYPE Jua display + Noto Sans KR text
+   LAYOUT laptop: stage left, item slots right; phone: sticky stage, name, then slots */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1530);--ink:light-dark(#141b33,#eaf1ff);--mut:light-dark(#4a5a75,#a9b8d6);--band:light-dark(#1450c0,#0f2a63);--blue:light-dark(#1450c0,#4f86f2);--soft:light-dark(#eaf2ff,#132450);--line:light-dark(#22203a,#8fa6d6);--card:light-dark(#ffffff,#0f1d40);--edge:light-dark(#22203a,#03081a);--acc:#ff6a1a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.top{background:var(--band);color:#fff;padding:18px max(4vw,16px) 22px;border-bottom:6px solid #22203a}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;justify-content:space-between}
+h1{font:400 clamp(30px,4.4vw,44px)/1.05 Jua,"Noto Sans KR",sans-serif;margin:0;letter-spacing:-.01em}
+.top p{margin:6px 0 0;color:#dbe7ff;font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:48px;padding:0 18px;border-radius:8px;border:3px solid #22203a;box-shadow:0 4px 0 #22203a;font-family:Jua,"Noto Sans KR",sans-serif;font-size:18px;cursor:pointer;white-space:nowrap;background:var(--card)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #22203a}
+.top .btn{background:#fff;color:#1450c0}
+.top .btn:hover:not(:disabled){background:#dbe7ff}
+.top .btn[aria-pressed=true]{background:#ffd23f;color:#22203a}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.tab:focus-visible,.opt:focus-visible,.sw:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.app{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 44px;display:grid;gap:18px 28px}
+.left{display:contents}
+.stage{width:min(100%,calc(72svh*.8));aspect-ratio:4/5;margin:0 auto;border:4px solid #22203a;border-radius:10px;overflow:hidden;box-shadow:0 6px 0 var(--edge);background:#bfe8ff}
+.stage canvas{display:block;width:100%;height:100%}
+.meta{display:grid;gap:12px;align-content:start}
+.say{background:var(--soft);border:3px solid var(--line);border-radius:10px;padding:12px 14px 12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.say p{margin:0;font-size:19px;line-height:1.5;flex:1 1 220px}
+.namerow{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.namerow label{display:grid;gap:4px;flex:1 1 180px;font-weight:700;font-size:16px}
+input{min-height:52px;border:3px solid var(--line);border-radius:8px;padding:0 14px;font-size:18px;background:var(--card);width:100%}
+.save{background:var(--acc);color:#fff;min-height:52px}
+.save:hover{background:#ec5a0c}
+.msg{min-height:1.5em;color:var(--mut);font-size:16px;margin:0}
+.panel{background:var(--soft);border:3px solid var(--line);border-radius:12px;padding:16px clamp(14px,2vw,22px) 24px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 8px;padding-bottom:4px}
+.tab{min-height:50px;border-radius:8px;border:3px solid var(--line);box-shadow:0 3px 0 var(--edge);background:var(--card);font:400 17px/1.1 Jua,"Noto Sans KR",sans-serif;cursor:pointer;padding:6px 8px}
+.tab:hover{background:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.tab[aria-selected=true]{background:var(--blue);color:#fff}
+h2{font:400 21px/1.2 Jua,"Noto Sans KR",sans-serif;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 10px;align-items:start}
+.opt{position:relative;border:3px solid var(--line);border-radius:10px;box-shadow:0 4px 0 var(--edge);background:var(--card);padding:6px 6px 8px;cursor:pointer;display:grid;gap:6px;font:400 17px/1.15 Jua,"Noto Sans KR",sans-serif;text-align:center}
+.opt canvas{width:100%;height:auto;border-radius:6px;display:block;image-rendering:pixelated}
+.opt:hover,.sw:hover{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+.opt[aria-pressed=true],.sw[aria-pressed=true]{border-color:var(--acc);box-shadow:0 4px 0 #b84508;background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.opt[aria-pressed=true]::after,.sw[aria-pressed=true]::after{content:"";position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:4px;border:3px solid #22203a;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z' fill='white'/%3E%3C/svg%3E") center/16px no-repeat}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px 8px}
+.sw{position:relative;border:3px solid var(--line);border-radius:10px;box-shadow:0 3px 0 var(--edge);background:var(--card);padding:8px 4px 6px;display:grid;justify-items:center;gap:4px;cursor:pointer;font-size:15px;font-weight:700;min-height:86px}
+.sw i{width:38px;height:38px;border-radius:4px;display:block;border:3px solid #22203a}
+.note{color:var(--mut);font-size:15px;margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:12px 8px}
+.chip{position:relative;min-height:48px;padding:0 16px;border:3px solid var(--line);border-radius:10px;box-shadow:0 3px 0 var(--edge);background:var(--card);font:400 18px/1 Jua,"Noto Sans KR",sans-serif;cursor:pointer}
+.chip:hover{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:0 3px 0 #b84508;background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.chip:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.inl{display:grid;gap:4px;margin-top:14px;font-weight:700;font-size:16px;max-width:440px}
+@media(min-width:860px){.app{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.left{display:grid;gap:16px;position:sticky;top:16px}.stage{width:min(100%,calc(62svh*.8))}}
+@media(max-width:859px){.stw{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0 14px}.stage{width:min(100%,calc(42svh*.8))}}
+@media(max-width:600px){.tabs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px}.tab{flex:none;scroll-snap-align:start;padding:6px 14px}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.top .btn{min-height:44px;font-size:16px;padding:0 14px}}
+
+.inapp{max-width:1240px;margin:14px auto 0;padding:12px 16px;border:3px solid #22203a;border-radius:10px;background:#fff3b0;color:#22203a;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:16px}
+.inapp-wrap{padding:0 max(4vw,16px)}
+.inapp .btn{background:#ff6a1a;color:#fff;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.inapp small{flex-basis:100%;font-size:14px;color:#4a3b00}
+.pv{position:fixed;inset:0;z-index:20;background:rgba(10,16,40,.72);display:grid;place-items:center;padding:16px}
+.pvbox{background:var(--card);border:4px solid #22203a;border-radius:12px;box-shadow:0 6px 0 var(--edge);padding:16px;width:min(420px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;justify-items:center;text-align:center}
+.pvbox h2{margin:0}
+.pvbox img{width:100%;max-width:320px;height:auto;image-rendering:pixelated;border:3px solid #22203a;border-radius:8px}
+.pvtip{margin:0;color:var(--mut);font-size:15px}
+.pvwarn{background:#fff3b0;color:#22203a;border:3px solid #22203a;border-radius:8px;padding:10px 12px;display:grid;gap:8px;justify-items:center;font-size:15px}
+.pvwarn .btn{background:#ff6a1a;color:#fff;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.pvwarn small{font-size:14px}
+.pvbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+@media print{body>*:not(.pv){display:none!important}.pv{position:static;background:none;padding:0;display:block}.pvbox{border:0;box-shadow:none;display:block;width:auto}.pvtip,.pvbtns,.pvbox h2{display:none!important}.pvbox img{max-width:none;width:12cm;border:0}}
+@media(prefers-reduced-motion:reduce){.btn:active:not(:disabled){transform:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1>스키장 캐릭터 만들기</h1><p>포즈와 옷, 장비, 배경을 골라 나만의 픽셀 스키 친구를 꾸며 보세요.</p></div>
+  <div class="acts">
+    <button class="btn" id="undo" type="button" disabled>되돌리기</button>
+    <button class="btn" id="rand" type="button">아무거나 고르기</button>
+    <button class="btn" id="reset" type="button">처음으로</button>
+  </div>
+</div></header>
+<div class="inapp-wrap"><div class="inapp" id="inapp" hidden role="status"><b id="inappMsg"></b><a class="btn" id="openext" target="_top" href="#">크롬·사파리로 열기</a><small id="inappTip"></small></div></div>
+<main class="app">
+  <div class="left">
+  <div class="stw"><div class="stage" id="stage" role="img" aria-label="픽셀 스키 캐릭터"><canvas id="cv" width="320" height="400"></canvas></div></div>
+  <section class="meta" aria-label="이름과 저장">
+    <div class="say"><p id="say"></p></div>
+    <div class="namerow">
+      <label for="nm">이름 쓰기<input id="nm" maxlength="12" autocomplete="off" placeholder="예: 민준"></label>
+      <button class="btn save" id="save" type="button">그림 저장·인쇄</button>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </section>
+  </div>
+  <section class="panel" aria-label="꾸미기">
+    <div class="tabs" id="tabs" role="tablist" aria-label="꾸미기 종류"></div>
+    <div id="opts" role="tabpanel"></div>
+  </section>
+</main>
+<div class="pv" id="pv" hidden role="dialog" aria-modal="true" aria-labelledby="pvt">
+  <div class="pvbox">
+    <h2 id="pvt">내 스키 캐릭터</h2>
+    <div class="pvwarn" id="pvwarn" hidden><b id="pvwarnMsg"></b><a class="btn" id="pvext" target="_top" href="#">크롬·사파리로 열기</a><small id="pvwarnTip"></small></div>
+    <img id="pvimg" alt="">
+    <p class="pvtip" id="pvtip"></p>
+    <div class="pvbtns"><button class="btn save" id="pvdl" type="button">내려받기</button><button class="btn" id="pvsh" type="button" hidden>사진 앱에 저장</button><button class="btn" id="pvpr" type="button">인쇄하기</button><button class="btn" id="pvx" type="button">닫기</button></div>
+  </div>
+</div>
+<script>
+{
+const $=q=>document.querySelector(q);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rgb=h=>{const v=parseInt(h.slice(1),16);return[v>>16,v>>8&255,v&255]};
+const mix=(h,t,a)=>{const A=rgb(h),B=rgb(t);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*a).toString(16).padStart(2,'0')).join('')};
+const dk=(h,a=.3)=>mix(h,'#000000',a),lt=(h,a=.4)=>mix(h,'#ffffff',a);
+const light=h=>{const[r,g,b]=rgb(h);return(.299*r+.587*g+.114*b)/255>.8};
+const rng=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
+
+/* ---------- pixel engine: 64 x 80 grid ---------- */
+const W=64,H=80,CY=8,OL='#22203a';
+const S2=(f,b)=>({f,b});
+const ell=(cx,cy,rx,ry)=>S2((x,y)=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1,[cx-rx,cy-ry,cx+rx,cy+ry]);
+const rect=(a,b,c,d)=>S2((x,y)=>x>=a&&x<=c&&y>=b&&y<=d,[a,b,c,d]);
+const rr=(a,b,c,d,r)=>S2((x,y)=>x>=a&&x<=c&&y>=b&&y<=d&&Math.min(x-a,c-x)+Math.min(y-b,d-y)>=r,[a,b,c,d]);
+const rrect=(a,b,c,d)=>S2((x,y)=>x>=a&&x<=c&&y>=b&&y<=d&&!((x===a||x===c)&&(y===b||y===d)),[a,b,c,d]);
+const seg=(ax,ay,bx,by,r)=>{const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1;return S2((x,y)=>{const px=x+.5-ax,py=y+.5-ay,t=Math.max(0,Math.min(1,(px*dx+py*dy)/L2));return Math.hypot(px-t*dx,py-t*dy)<=r},[Math.min(ax,bx)-r,Math.min(ay,by)-r,Math.max(ax,bx)+r,Math.max(ay,by)+r])};
+const poly=pts=>S2((x,y)=>{const px=x+.5,py=y+.5;let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)ins=!ins}return ins},[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))]);
+const or=(...a)=>S2((x,y)=>a.some(s=>s.f(x,y)),[Math.min(...a.map(s=>s.b[0])),Math.min(...a.map(s=>s.b[1])),Math.max(...a.map(s=>s.b[2])),Math.max(...a.map(s=>s.b[3]))]);
+const and=(s,fn)=>S2((x,y)=>s.f(x,y)&&fn(x,y),s.b);
+const tone=(c,o={})=>({c,d:dk(c,.2),l:lt(c,.28),...o});
+class Px{
+ constructor(){this.a=new Array(W*H).fill(null)}
+ set(x,y,c){if(c&&x>=0&&y>=0&&x<W&&y<H)this.a[y*W+x]=c}
+ blend(x,y,c,al){if(!c||x<0||y<0||x>=W||y>=H)return;const i=y*W+x,e=this.a[i];this.a[i]=typeof e==='string'?mix(e,c,al):[c,al]}
+ draw(s,o){const f=s.f,line=o.line===undefined?OL:o.line,x0=Math.floor(s.b[0])-1,y0=Math.floor(s.b[1])-1,x1=Math.ceil(s.b[2])+1,y1=Math.ceil(s.b[3])+1;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   if(f(x,y)){let c=o.c;if(o.d&&(!f(x+1,y)||!f(x,y+1)))c=o.d;else if(o.l&&(!f(x-1,y)||!f(x,y-1)))c=o.l;if(o.fn){const r=o.fn(x,y,c);if(r)c=r}if(o.alpha)this.blend(x,y,c,o.alpha);else this.set(x,y,c)}
+   else if(line&&(f(x+1,y)||f(x-1,y)||f(x,y+1)||f(x,y-1)))this.set(x,y,line);
+  }}
+ dots(list,c){for(const[x,y]of list)this.set(x,y,c)}
+ stamp(x,y,rows,c){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')this.set(x+i,y+j,c)})}
+}
+function line(x0,y0,x1,y1,cb){const dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1;let e=dx+dy;for(;;){cb(x0,y0);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
+function blit(P,X,dy){for(let y=0;y<H;y++){const yy=y+dy;if(yy<0||yy>=H)continue;for(let x=0;x<W;x++){const v=X.a[y*W+x];if(v)P.a[yy*W+x]=v}}}
+
+/* ---------- choices ---------- */
+const PAL=[['빨강','빨간','#e8343a'],['주황','주황색','#ff7a1a'],['노랑','노란','#ffd23f'],['연두','연두색','#8ed12f'],['초록','초록색','#1f9d55'],['민트','민트색','#2ec4b6'],['하늘색','하늘색','#3fb8ff'],['파랑','파란','#1f5fd6'],['남색','남색','#23357a'],['보라','보라색','#7b4bd6'],['분홍','분홍색','#ff6fae'],['연분홍','연분홍색','#e3a3b1'],['갈색','갈색','#8a5a33'],['크림색','크림색','#fff1c9'],['베이지','베이지색','#eadbc8'],['흰색','하얀','#f4f6f8'],['회색','회색','#8a94a3'],['검정','까만','#2a2d34']];
+const LENS=[['주황 미러','주황 미러','#ff8a1f'],['파랑 미러','파랑 미러','#2f8cff'],['블루 미러','블루 미러','#5b6cf0'],['보라 미러','보라 미러','#9a5cff'],['초록 미러','초록 미러','#2fc27a'],['노랑','노란','#ffd23f'],['분홍','분홍색','#ff6fae'],['은색','은색','#b9c4d0'],['검정','까만','#3a3f4a']];
+const SKIN=[['밝은 살구','','#ffe1c8'],['살구','','#f6c7a1'],['복숭아','','#efb48f'],['밀색','','#e0a578'],['갈색','','#b57650'],['진한 갈색','','#7a4c31']];
+const HAIR=[['검정','까만','#2b2426'],['갈색','갈색','#6b4226'],['밤색','밤색','#4a2f22'],['금색','금색','#e6bd55'],['주황','주황색','#d9662b'],['빨강','빨간','#c0392b'],['분홍','분홍색','#ff8fc1'],['보라','보라색','#8e5bd6'],['파랑','파란','#4a7bd6'],['민트','민트색','#3fcab8'],['하양','하얀','#eeeeee']];
+const TAGC=[['나무색','나무색','#a86b3c'],...PAL];
+const TXT=[['흰색','하얀','#ffffff'],['검정','까만','#22203a'],['노랑','노란','#ffd23f'],['빨강','빨간','#e8343a'],['주황','주황색','#ff7a1a'],['분홍','분홍색','#ff6fae'],['민트','민트색','#2ec4b6'],['하늘색','하늘색','#3fb8ff'],['파랑','파란','#1f5fd6'],['남색','남색','#23357a']];
+const FONTS=[['jua','주아체','Jua',400,1],['dohyeon','도현체','Do Hyeon',400,1.05],['blackhan','검은고딕','Black Han Sans',400,.95],['noto','굵은 고딕','Noto Sans KR',900,.92],['gaegu','개구쟁이','Gaegu',700,1.15],['gamja','감자꽃','Gamja Flower',400,1.15],['yeonsung','연성체','Yeon Sung',400,1.05],['song','명조체','Song Myung',400,1],['pen','손글씨','Nanum Pen Script',400,1.35],['dokdo','붓글씨','East Sea Dokdo',400,1.35]];
+const FONT=Object.fromEntries(FONTS.map(f=>[f[0],{ff:f[2],wt:f[3],sc:f[4]}]));
+const choices=r=>r.colors?r.colors.map(c=>c[2]):(r.items||r.chips||(r.fonts?FONTS:[])).map(i=>i[0]);
+const DEF={pose:'stand',face:'smile',cheek:'blush',skin:'#f6c7a1',hair:'bob',hairColor:'#2b2426',hat:'h_stripe',hatColor:'#3fb8ff',hatPat:'#f4f6f8',goggle:'up',lens:'#ff8a1f',frame:'#2a2d34',suit:'two',pattern:'flake',jacketColor:'#e8343a',pantsColor:'#1f5fd6',patColor:'#f4f6f8',glove:'mitten',gloveColor:'#ffd23f',neck:'none',neckColor:'#ffd23f',decor:'none',boots:'ski',bootsColor:'#f4f6f8',bootsAcc:'#8a94a3',gear:'ski',gearColor:'#ff7a1a',gearPat:'tip',gearPatColor:'#2a2d34',pole:'straight',poleColor:'#8a94a3',gripColor:'#2a2d34',bg:'day',tag:'wood',tagColor:'#a86b3c',tagText:'#ffffff',signWord:'',signStyle:'glass',signFont:'dohyeon',signColor:'#2a2d34',signText:'#ffffff',signOutline:true,tagFont:'jua',tagOutline:true,name:''};
+const TECH={bogen:'보겐',stem:'슈템 턴',parallel:'패러렐 턴',short:'숏턴',carve:'카빙 턴',tuck:'활강 자세',jump:'점프'};
+const isHelmet=h=>h==='helmet'||h.startsWith('h_');
+const covers=h=>h!=='none'&&h!=='muff';
+const hatNoun=s=>isHelmet(s.hat)?'헬멧':({beanie:'털모자',beanie_bear:'곰돌이 털모자',trapper:'귀달이 모자',muff:'귀마개'}[s.hat]||'모자');
+const neckNoun=s=>({scarf:'목도리',warmer:'넥워머',bandana:'반다나',bow:'나비 리본'}[s.neck]||'목도리');
+
+const TABS=[
+ {id:'pose',label:'포즈',crop:[4,-2,56,74],rows:[
+  {k:'pose',t:'놀이 포즈',items:[['stand','서 있기'],['cheer','만세'],['wave','손 흔들기'],['carry','스키 들고 서기']],note:s=>s.pose==='carry'&&s.gear==='none'?'스키·보드 칸에서 장비를 고르면 손에 들어요.':''},
+  {k:'pose',t:'스키 기술',items:[['bogen','보겐 (A자)'],['stem','슈템 턴'],['parallel','패러렐 턴'],['short','숏턴'],['carve','카빙 턴'],['tuck','활강 자세'],['jump','점프']],note:s=>TECH[s.pose]?(s.gear==='none'?'스키·보드 칸에서 스키를 고르면 기술 모습이 더 잘 보여요.':s.gear==='board'&&(s.pose==='bogen'||s.pose==='stem')?'보겐과 슈템 턴은 스키 기술이라 스노보드는 턴하는 모습으로 보여요.':''):''}]},
+ {id:'face',label:'얼굴',crop:[20,10,24,24],rows:[
+  {k:'face',t:'표정',ov:{goggle:'none'},items:[['smile','방긋'],['laugh','활짝'],['wink','윙크'],['wow','깜짝'],['brave','씩씩'],['sleepy','졸려요'],['tongue','메롱'],['love','하트 눈'],['proud','뿌듯']],note:s=>s.goggle==='eyes'||s.hat==='h_visor'?'고글을 쓰면 눈이 가려져요. 작은 그림은 고글을 빼고 보여 줘요.':''},
+  {k:'cheek',t:'얼굴 꾸미기',ov:{goggle:'none'},items:[['none','없음'],['blush','발그레'],['freckle','주근깨'],['band','반창고'],['star','별 스티커'],['nose','빨간 코']]},
+  {k:'skin',t:'피부색',colors:SKIN}]},
+ {id:'hair',label:'머리',crop:[14,4,36,40],rows:[
+  {k:'hair',t:'머리 모양',ov:{hat:'none',goggle:'none'},items:[['short','짧은 머리'],['bowl','바가지 머리'],['spiky','삐죽 머리'],['bob','단발머리'],['long','긴 머리'],['ponytail','포니테일'],['pigtails','양갈래 묶음'],['braid','땋은 머리'],['bun','똥머리'],['curly','곱슬머리']],note:s=>covers(s.hat)?'헬멧이나 모자를 쓰면 머리 윗부분은 가려져요.':''},
+  {k:'hairColor',t:'머리 색',colors:HAIR,noun:'머리'}]},
+ {id:'hat',label:'헬멧·모자',crop:[16,2,32,32],rows:[
+  {k:'hat',t:'무엇을 쓸까요?',items:[['helmet','기본 헬멧'],['h_vent','통풍구 헬멧'],['h_stripe','줄무늬 헬멧'],['h_bolt','번개 헬멧'],['h_star','별 헬멧'],['h_cat','고양이 귀 헬멧'],['h_dino','공룡 헬멧'],['h_visor','바이저 헬멧'],['beanie','방울 털모자'],['beanie_bear','곰돌이 털모자'],['trapper','귀달이 모자'],['muff','귀마개'],['none','안 쓰기']]},
+  {k:'hatColor',t:'모자 색',colors:PAL,noun:hatNoun},
+  {k:'hatPat',t:'꾸밈 색 (줄·별·귀·방울)',colors:PAL,noun:'꾸밈'}]},
+ {id:'goggle',label:'고글',crop:[20,8,24,24],rows:[
+  {k:'goggle',t:'고글 모양',items:[['eyes','고글 쓰기'],['wide','와이드 고글'],['up','이마에 올리기'],['sun','선글라스'],['glasses','안경'],['none','안 쓰기']],note:s=>s.hat==='h_visor'?'바이저 헬멧에는 렌즈가 달려 있어서 고글을 따로 쓰지 않아요.':''},
+  {k:'lens',t:'렌즈 색',colors:LENS,noun:'렌즈'},
+  {k:'frame',t:'테와 끈 색',colors:PAL,noun:'고글 테'}]},
+ {id:'suit',label:'스키복',crop:[14,24,36,36],rows:[
+  {k:'suit',t:'스키복 종류',items:[['two','재킷과 바지'],['one','원피스'],['bib','멜빵바지'],['puffer','패딩 점퍼'],['race','레이싱 슈트'],['block','컬러블록 후드']]},
+  {k:'pattern',t:'무늬',items:[['plain','기본'],['shoulder','어깨 줄'],['stripe','가슴 줄무늬'],['zigzag','지그재그'],['flake','눈꽃'],['star','별'],['dots','땡땡이'],['check','체크'],['heart','하트'],['half','반반'],['rainbow','무지개 줄']],note:s=>s.suit==='block'?'컬러블록 후드는 윗옷 색과 무늬 색, 검은 판으로 나와요.':''},
+  {k:'jacketColor',t:'윗옷 색',colors:PAL,noun:'스키복'},
+  {k:'patColor',t:'무늬 색 (컬러블록 둘째 색)',colors:PAL,noun:'무늬'},
+  {k:'pantsColor',t:'바지 색',colors:PAL,noun:'바지',note:s=>s.suit==='one'||s.suit==='race'?'원피스와 레이싱 슈트는 윗옷 색 하나로 입어요.':''}]},
+ {id:'glove',label:'장갑',crop:[16,34,13,13],rows:[
+  {k:'glove',t:'장갑 모양',items:[['mitten','벙어리장갑'],['finger','손가락 장갑'],['fur','털장갑'],['stripe','줄무늬 장갑']]},
+  {k:'gloveColor',t:'장갑 색',colors:PAL,noun:'장갑'}]},
+ {id:'neck',label:'목·가슴',crop:[21,22,22,22],rows:[
+  {k:'neck',t:'목에 두르기',items:[['scarf','목도리'],['warmer','넥워머'],['bandana','반다나'],['bow','나비 리본'],['none','안 하기']]},
+  {k:'neckColor',t:'색',colors:PAL,noun:neckNoun},
+  {k:'decor',t:'가슴 장식',items:[['none','없음'],['gold','금메달'],['silver','은메달'],['bronze','동메달'],['number','번호표'],['pack','배낭']]}]},
+ {id:'boots',label:'부츠',crop:[20,38,24,24],rows:[
+  {k:'boots',t:'부츠 모양',items:[['ski','스키 부츠'],['race','레이싱 부츠'],['fur','털 부츠'],['light','반짝이 부츠']]},
+  {k:'bootsColor',t:'부츠 색',colors:PAL,noun:'부츠'},
+  {k:'bootsAcc',t:'버클·스트랩 색',colors:PAL,noun:'버클'}]},
+ {id:'gear',label:'스키·보드',crop:[6,20,52,52],rows:[
+  {k:'gear',t:'무엇을 탈까요?',items:[['ski','스키'],['board','스노보드'],['none','안 타기']]},
+  {k:'gearColor',t:'색',colors:PAL,noun:s=>s.gear==='board'?'스노보드':'스키'},
+  {k:'gearPat',t:'무늬',items:[['plain','기본'],['stripe','줄무늬'],['dots','땡땡이'],['tip','끝 색칠'],['flame','불꽃'],['race','레이싱 두 색']]},
+  {k:'gearPatColor',t:'무늬 색',colors:PAL,noun:'무늬'}]},
+ {id:'pole',label:'스키 폴',crop:[8,24,48,48],rows:[
+  {k:'pole',t:'폴 모양',ov:{gear:'ski'},items:[['straight','일자 폴'],['race','휘어진 폴'],['none','폴 없이']],note:s=>s.gear!=='ski'?'스키 폴은 스키를 탈 때만 보여요.':''},
+  {k:'poleColor',t:'폴 색',colors:PAL,noun:'폴'},
+  {k:'gripColor',t:'손잡이 색',colors:PAL,noun:'손잡이'}]},
+ {id:'bg',label:'배경',crop:[0,4,64,72],abs:true,bgOnly:true,rows:[
+  {k:'bg',t:'어디에서 놀까요?',items:[['day','맑은 낮'],['sunset','노을'],['night','밤 스키'],['snow','눈 오는 날'],['aurora','오로라'],['lodge','산장 앞'],['forest','숲속 코스'],['snowman','눈사람 마을'],['park','스노 파크']]}]},
+ {id:'sign',label:'간판',crop:[0,0,64,16],abs:true,sign:true,rows:[
+  {k:'signWord',t:'간판 글자',input:true,note:()=>'비워 두면 간판이 보이지 않아요. 스키장 이름이나 우리 반 이름을 써 보세요.'},
+  {k:'signStyle',t:'간판 모양',items:[['glass','반투명 판'],['pill','둥근 판'],['line','테두리'],['band','가로 띠'],['text','글씨만']]},
+  {k:'signOutline',t:'글씨 테두리',chips:[[true,'테두리 있게'],[false,'테두리 없이']],note:s=>s.signStyle==='text'?'':'간판 모양을 "글씨만"으로 고르면 적용돼요.'},
+  {k:'signFont',t:'글씨체',fonts:true},
+  {k:'signColor',t:'판 색',colors:PAL,noun:'간판'},
+  {k:'signText',t:'글자 색',colors:TXT,noun:'글자'}]},
+ {id:'tag',label:'이름표',crop:[0,62,64,18],abs:true,tag:true,rows:[
+  {k:'tag',t:'이름표 모양',items:[['wood','나무 팻말'],['square','네모'],['round','둥근 이름표'],['banner','리본 배너'],['bubble','말풍선'],['glass','반투명'],['line','테두리'],['none','투명 (글씨만)']],note:s=>s.name.trim()?'':'아래 "이름 쓰기" 칸에 이름을 쓰면 그림에 나와요.'},
+  {k:'tagOutline',t:'글씨 테두리',chips:[[true,'테두리 있게'],[false,'테두리 없이']],note:s=>s.tag==='none'?'':'이름표 모양을 "투명 (글씨만)"으로 고르면 적용돼요.'},
+  {k:'tagFont',t:'글씨체',fonts:true},
+  {k:'tagColor',t:'바탕 색',colors:TAGC,noun:'이름표'},
+  {k:'tagText',t:'글자 색',colors:TXT,noun:'글자'}]}
+];
+
+/* ---------- scene ---------- */
+const SKY={day:['#3b97e6','#4eaaf0','#66bdf5','#86cef9','#ade0fc'],sunset:['#5d4fc4','#8c62c9','#e07a8f','#ff9e72','#ffc98f'],night:['#070f2b','#0c1a40','#132555','#1b3166','#243d78'],snow:['#7a95b2','#8aa3bd','#9db2c8','#b4c6d7','#cbd8e5'],aurora:['#020817','#061232','#0a1c45','#0f2853','#163563']};
+const GND={
+ day:{far:'#8fbde6',farS:'#6fa5d6',hill:'#eaf5ff',hill2:'#d3e6f8',ground:'#ffffff',tree:'#1f7a5a',treeD:'#155b43',sh:'#c3d8ee'},
+ sunset:{far:'#a07fc0',farS:'#7f62a6',hill:'#fff0e8',hill2:'#f2d6d6',ground:'#fffaf5',tree:'#2f6b5a',treeD:'#23524a',sh:'#e8cccf'},
+ night:{far:'#22386e',farS:'#192b58',hill:'#c3d3ef',hill2:'#a4b8df',ground:'#dfe8f8',tree:'#16443d',treeD:'#0f3230',sh:'#a2b5dc'},
+ snow:{far:'#aabdd0',farS:'#93a8be',hill:'#f0f5fa',hill2:'#dae4ee',ground:'#ffffff',tree:'#3b7a66',treeD:'#2c5f50',sh:'#cfdbe7'}};
+const BGS={
+ day:{sky:'day',g:'day',sun:1,lift:1,trees:1},
+ sunset:{sky:'sunset',g:'sunset',setSun:1,lift:1,trees:1},
+ night:{sky:'night',g:'night',stars:1,moon:1,lift:1,trees:1,lamps:1},
+ snow:{sky:'snow',g:'snow',lift:1,trees:1,flakes:1},
+ aurora:{sky:'aurora',g:'night',stars:1,aurora:1,trees:1},
+ lodge:{sky:'day',g:'day',sun:1,lodge:1,treesR:1},
+ forest:{sky:'day',g:'day',forest:1},
+ snowman:{sky:'day',g:'day',sun:1,lift:1,snowmen:1},
+ park:{sky:'day',g:'day',flags:1,park:1}};
+const TREES=[[5,52,15],[12,55,11],[58,51,14],[63,56,10]];
+function tree(P,cx,b,h,c){
+ P.draw(rect(cx-1,b,cx,b+2),{c:'#6b4a33',line:false});
+ for(const[t,bt,w]of[[.5,0,.5],[.75,.27,.4],[1,.55,.3]]){const ty=b-h*t,by=b-h*bt,hw=h*w;
+  P.draw(poly([[cx,ty],[cx+hw,by],[cx-hw,by]]),{c:c.tree,line:'#0e3328',fn:(x,y)=>y<ty+1.6?'#ffffff':(x+.5>cx?c.treeD:null)});}
+}
+function snowman(P,x,b){
+ const sn={c:'#ffffff',d:'#d5e3f2',line:'#7f97b2'};
+ P.draw(ell(x,b-3.5,4.6,3.8),sn);P.draw(ell(x,b-9.6,3.6,3),sn);P.draw(ell(x,b-14.6,3,2.7),sn);
+ const hy=Math.round(b-14.6);
+ P.dots([[x-2,hy-1],[x+1,hy-1]],OL);P.dots([[x,hy],[x+1,hy],[x+2,hy]],'#ff7a1a');
+ P.draw(rect(x-2,hy-6,x+1,hy-3),{c:'#2a2d34',line:false});P.draw(rect(x-3,hy-3,x+2,hy-3),{c:'#2a2d34',line:false});P.dots([[x-2,hy-4],[x-1,hy-4],[x,hy-4],[x+1,hy-4]],'#e8343a');
+ P.draw(rect(x-3,hy+2,x+2,hy+3),{c:'#e8343a',line:false});P.draw(rect(x+1,hy+3,x+2,hy+6),{c:'#e8343a',line:false});
+ P.dots([[x-1,b-10],[x-1,b-8],[x-1,b-4]],'#2a2d34');
+}
+function scene(s,P,withShadow){
+ const cf=BGS[s.bg]||BGS.day,c=GND[cf.g],sky=SKY[cf.sky],n=sky.length,bh=48/n;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=y/bh;let i=Math.min(n-1,Math.floor(t));if(i<n-1&&t-i>.72&&(x+y)%2===0)i++;P.set(x,y,sky[i])}
+ if(cf.stars){const r=rng(11);for(let i=0;i<48;i++){const x=Math.floor(r()*W),y=Math.floor(r()*44);P.set(x,y,r()<.3?'#ffe9a8':'#ffffff')}}
+ if(cf.aurora)for(let x=0;x<W;x++){const yc=12+3.5*Math.sin(x/7)+1.5*Math.sin(x/3.1);for(let d=-5;d<=5;d++){const y=Math.round(yc+d);if((d<=-4||d>=4)&&(x+y)%2)continue;P.set(x,y,d<-2?'#9b6cff':d<0?'#6fb8ff':d<2?'#5fe0d0':d<4?'#3ef0a0':'#24a878')}}
+ if(cf.sun)P.draw(ell(54,13,4.6,4.6),{c:'#ffe45c',l:'#fff6b0',line:'#fff1a0'});
+ if(cf.setSun)P.draw(ell(14,40,5.6,5.6),{c:'#ffd27a',l:'#ffe6ae',line:'#ffb07a'});
+ if(cf.moon){P.draw(ell(54,13,4.4,4.4),{c:'#fff4cf',d:'#eadfb0',line:false});P.dots([[52,12],[55,15],[56,11]],'#e2d6a6')}
+ const pk=[[9,28],[27,20],[48,25]],cap=cf.g==='night'?'#dfe8fb':'#ffffff';
+ P.draw(poly([[0,38],[9,28],[16,33],[27,20],[38,32],[48,25],[57,33],[64,29],[64,52],[0,52]]),{c:c.far,line:false,fn:(x,y)=>{
+  for(const[px,py]of pk)if(y<=py+3+((x*7+y)%2)&&Math.abs(x+.5-px)<6)return cap;
+  for(const[px,py]of pk)if(x+.5>px&&x+.5<px+(y-py)*.55+.5)return c.farS;
+  return null}});
+ if(cf.flags){for(let x=0;x<W;x++)P.set(x,Math.round(5+2.5*Math.sin(Math.PI*x/63)),'#3d4758');
+  const fc=['#e8343a','#ffd23f','#1f5fd6','#8ed12f','#ff6fae','#ff7a1a','#2ec4b6','#7b4bd6','#e8343a'];
+  for(let i=0;i<9;i++){const x=3+i*7,y=Math.round(5+2.5*Math.sin(Math.PI*x/63));P.draw(poly([[x-2,y+.5],[x+3,y+.5],[x+.5,y+5.5]]),{c:fc[i],line:false})}}
+ if(cf.lift){const cab='#3d4758';line(0,10,63,4,(x,y)=>P.set(x,y,cab));
+  for(const x of[17,44]){const y=Math.round(10-6*x/63);for(let k=1;k<=4;k++)P.set(x,y+k,cab);for(let i=-2;i<=2;i++){P.set(x+i,y+5,'#e8343a');P.set(x+i,y+6,'#9b1f26')}P.set(x-2,y+4,cab);P.set(x-2,y+3,cab)}}
+ const hY=x=>47+Math.round(1.6*Math.sin(x/6)),mY=x=>58+Math.round(1.2*Math.sin(x/8+1)),fY=x=>67+Math.round(1.2*Math.sin(x/9+2));
+ for(let x=0;x<W;x++)for(let y=hY(x);y<H;y++)P.set(x,y,y>=fY(x)?c.ground:y>=mY(x)?c.hill2:c.hill);
+ if(cf.lodge){
+  P.draw(rect(12,28,14,36),{c:'#9b5a3c'});
+  P.draw(rect(1,38,16,49),{c:'#8a5a33',fn:(x,y)=>y%2?'#7a4c2a':null});
+  P.draw(poly([[-1.5,39.5],[8.5,29],[18.5,39.5]]),{c:'#b03a3a',fn:(x,y)=>y-(29+Math.abs(x+.5-8.5)*1.05)<1.6?'#ffffff':null});
+  P.draw(rect(3,41,7,45),{c:'#ffd27a',line:'#3b2414',fn:(x,y)=>x===5||y===43?'#c98a2a':null});
+  P.draw(rect(10,43,13,49),{c:'#5b3a22',line:'#3b2414'});P.set(12,46,'#ffd23f');
+  for(const[x,y,r]of[[14.5,25.5,1.6],[16,21.5,2],[15,17,2.4]])P.draw(ell(x,y,r,r),{c:'#eef2f6',d:'#d5dde6',line:false});
+ }
+ if(cf.trees)for(const[x,b,h]of TREES)tree(P,x,b,h,c);
+ if(cf.treesR)for(const[x,b,h]of TREES.slice(2))tree(P,x,b,h,c);
+ if(cf.forest){const far={tree:'#2f6f5f',treeD:'#245a4c'};for(let x=-2;x<66;x+=5)tree(P,x,48+(x*7)%3,8,far);
+  for(const[x,b,h]of[[3,54,13],[10,56,11],[54,53,12],[61,56,14]])tree(P,x,b,h,c);
+  P.draw(rect(57,56,57,63),{c:'#6b5440',line:false});P.draw(rrect(52,50,62,56),{c:'#ffffff',line:'#6b5440'});
+  P.draw(ell(55,53,1.6,1.6),{c:'#1f9d55',line:false});P.draw(rect(58,52,59,54),{c:'#1f5fd6',line:false});}
+ if(cf.snowmen){snowman(P,5,56);snowman(P,59,54)}
+ if(cf.park){P.draw(poly([[47,58],[63,42],[63,58]]),{c:'#ffffff',d:'#c9dcf0',line:'#9fb9d6'});P.draw(poly([[59,46],[63,42],[63,58],[59,58]]),{c:'#d6e6f6',line:false});
+  P.draw(rect(0,52,10,52),{c:'#c9cfd8',line:OL});for(const x of[2,8])for(let y=54;y<=57;y++)P.set(x,y,'#6b7280');}
+ if(cf.lamps)for(const x of[2,61]){for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++)if(dx*dx+dy*dy<=22&&(x+dx+26+dy)%2===0)P.set(x+dx,26+dy,'#3f5592');
+  for(let y=28;y<=52;y++)P.set(x,y,'#3d4758');P.draw(rect(x-1,26,x+1,27),{c:'#fff4b0',line:'#3d4758'})}
+ for(let y=64;y<H;y++){const x=4+Math.round(2.5*Math.sin(y/4));P.set(x,y,c.hill2);P.set(x+3,y,c.hill2)}
+ if(withShadow){
+  const pn=eff(s),po=POSE[pn],sp=po.ski?(s.gear==='none'?[31.5,(po.feet[0][1]+po.feet[1][1])/2+1.4,12,1.4]:null):pn==='jump'?[31.5,59.6,13,1.2]:pn==='carry'?[33,51.4,13,1.2]:s.gear==='ski'?[31.5,59.6,22,1.3]:s.gear==='board'?[31.5,55,20,1.3]:[31.5,51.4,9,1.2];
+  if(sp)P.draw(ell(sp[0],sp[1]+CY,sp[2],sp[3]),{c:pn==='jump'?mix(c.sh,c.ground,.45):c.sh,line:false});
+ }
+}
+
+/* ---------- character ---------- */
+const POSE={
+ stand:{hl:[22.5,40],hr:[41.5,40]},
+ cheer:{hl:[19.5,21],hr:[44.5,21]},
+ wave:{hl:[22.5,40],hr:[45.5,22]},
+ carry:{hl:[19.5,40],hr:[43.5,33]},
+ tuck:{dy:4,hl:[27.5,37],hr:[36.5,37]},
+ jump:{lift:9,hl:[16.5,30],hr:[47.5,30],tilt:-.12},
+ bogen:{ski:'v',dy:2,feet:[[24.5,50],[39.5,50]],hl:[23.5,40],hr:[40.5,40],tips:[[13,57],[50,57]]},
+ stem:{ski:'stem',lean:4,feet:[[28.5,51],[39.5,50]],hl:[21.5,40],hr:[42.5,40],tips:[[15,59],[50,58]],spray:10},
+ parallel:{ski:'diag',lean:10,feet:[[28.5,55],[36.5,50]],hl:[21.5,41],hr:[42.5,38],tips:[[17,60],[52,52]],spray:24,trail:1},
+ short:{ski:'diag',flip:1,lean:7,dy:1,feet:[[28.5,55],[36.5,50]],hl:[22.5,41],hr:[42.5,40],tips:[[18,61],[50,57]],spray:16,trail:2},
+ carve:{ski:'diag',lean:20,feet:[[28.5,55],[36.5,50]],hl:[18.5,43],hr:[46.5,32],tips:[[11,59],[57,45]],spray:64,trail:1}};
+const eff=s=>s.gear==='board'&&(s.pose==='bogen'||s.pose==='stem')?'parallel':(POSE[s.pose]?s.pose:'stand');
+function handsOf(s){const po=POSE[eff(s)];let hl=po.hl,hr=po.hr;if(s.pose==='carry'){if(s.gear!=='ski')hl=POSE.stand.hl;if(s.gear==='none')hr=POSE.stand.hr}return[hl,hr]}
+function polePaths(pose,race){
+ const m=p=>p.map(([x,y])=>[63-x,y]);let L;
+ if(pose==='cheer')L=race?[[20,24],[19,14],[13,3]]:[[20,24],[12,3]];
+ else if(pose==='tuck')L=race?[[29,38],[17,36],[6,30]]:[[29,38],[6,31]];
+ else if(pose==='jump')L=race?[[17,27],[16,39],[10,50]]:[[17,27],[9,50]];
+ else L=race?[[21,35],[20,45],[16,52]]:[[21,35],[16,52]];
+ if(pose==='wave')return[L,[[50,34],[50,52]]];
+ if(pose==='carry')return[[[17,33],[17,60]],[[20,33],[20,60]]];
+ return[L,m(L)];
+}
+function drawPole(P,pts,col,grip){
+ const px=[];for(let i=0;i<pts.length-1;i++)line(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],(x,y)=>{const l=px[px.length-1];if(!l||l[0]!==x||l[1]!==y)px.push([x,y])});
+ const[a,b]=pts.slice(-2),hz=Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1]),sd=dk(col,.45),gd=dk(grip,.4);
+ px.forEach(([x,y],i)=>{const g=i<4,c=g?grip:i>=px.length-2?'#9aa3b2':col;if(hz)P.set(x,y+1,g?gd:sd);else P.set(x+1,y,g?gd:sd);P.set(x,y,c)});
+ const[bx,by]=px[Math.max(0,px.length-4)];
+ if(hz)for(let y=by-1;y<=by+2;y++)P.set(bx,y,'#2a2d34');else for(let x=bx-1;x<=bx+2;x++)P.set(x,by,'#2a2d34');
+}
+function gearFn(k,pc,u0,u1,al){
+ if(k==='stripe')return(x,y)=>Math.floor((al(x,y)-u0)/3)%2===0?pc:null;
+ if(k==='dots')return(x,y)=>(x+y)%4===0?pc:null;
+ if(k==='tip')return(x,y)=>{const u=al(x,y);return u>=u1-5||u<=u0+2?pc:null};
+ if(k==='race')return(x,y)=>{const u=al(x,y);if(u<=u0+(u1-u0)*.42+((x+y)%2))return pc;if(u>=u1-9&&u<=u1-8)return'#ffffff';return null};
+ if(k==='flame')return(x,y)=>{const u=al(x,y);if(u<u1-14)return null;const q=(x+2*y)%3;return u>=u1-7?(q?'#ffd23f':pc):(q===0?pc:null)};
+ return null;
+}
+function patFn(t,pc,jc){
+ const plus=(x,y,cx,cy)=>(x===cx&&Math.abs(y-cy)<=1)||(y===cy&&Math.abs(x-cx)<=1);
+ if(t==='shoulder')return(x,y)=>y>=30&&y<=31?pc:null;
+ if(t==='stripe')return(x,y)=>y===33||y===34||y===36?pc:null;
+ if(t==='zigzag')return(x,y)=>{const k=[0,1,2,1][x%4];return y===32+k||y===33+k?pc:null};
+ if(t==='flake'){const band=dk(jc,.25);return(x,y)=>{if(y===32||y===36)return pc;if(y<33||y>35)return null;if(plus(x,y,27,34)||plus(x,y,36,34))return pc;if(y===34&&(x===31||x===32))return pc;return band}}
+ if(t==='star')return(x,y)=>[[27,31],[36,32],[29,37],[35,38]].some(([a,b])=>plus(x,y,a,b))?pc:null;
+ if(t==='dots')return(x,y)=>(x%4===1&&y%4===1)||(x%4===3&&y%4===3)?pc:null;
+ if(t==='check')return(x,y)=>x%4===0||y%4===0?mix(jc,pc,.6):null;
+ if(t==='heart'){const hs=['x.x','xxx','.x.'];return(x,y)=>{for(const[ox,oy]of[[26,32],[34,36]]){const i=x-ox,j=y-oy;if(i>=0&&i<3&&j>=0&&j<3&&hs[j][i]==='x')return pc}return null}}
+ if(t==='half')return x=>x>=32?pc:null;
+ if(t==='rainbow'){const rb=['#e8343a','#ff7a1a','#ffd23f','#1f9d55','#1f5fd6'];return(x,y)=>y>=32&&y<=36?rb[y-32]:null}
+ return()=>null;
+}
+const HE=ell(32,19.6,9,8.2);
+const EDGE={
+ short:x=>x<=24||x>=39?22:[20,19,18,19,20,19,18][x<32?x-25:38-x],
+ bowl:x=>x<=24||x>=39?23:20,
+ spiky:x=>x<=24||x>=39?22:[19,18,19,18,19,18,19][x<32?x-25:38-x],
+ bob:x=>x<=25||x>=38?27:19,
+ long:x=>x<=24?26:x>=39?24:Math.round(16+(x-25)*.3),
+ ponytail:x=>x<=24||x>=39?22:Math.round(16+(38-x)*.28),
+ pigtails:x=>x<=24||x>=39?23:Math.round(15+Math.abs(x+.5-32)*.55),
+ braid:x=>x<=24||x>=39?24:Math.round(15+Math.abs(x+.5-32)*.55),
+ bun:x=>x<=24||x>=39?23:Math.round(15+Math.abs(x+.5-32)*.55)};
+const HB={
+ bob:and(ell(32,21,10.8,10.6),(x,y)=>y<=30),
+ long:or(ell(32,21,10.8,10.6),rrect(22,22,41,44)),
+ ponytail:or(and(ell(32,20,9.8,8.8),(x,y)=>y<=24),ell(43.6,28,2.7,5.6)),
+ pigtails:or(ell(20.8,25,2.6,3.6),ell(43.2,25,2.6,3.6)),
+ curly:or(...[[22.5,22,3.3],[22.5,27,3],[25,15.5,3.5],[32,12.5,3.7],[39,15.5,3.5],[41.5,22,3.3],[41.5,27,3]].map(([x,y,r])=>ell(x,y,r,r)))};
+const curl=hc=>(x,y)=>(x*3+y*5)%7===0?dk(hc,.22):null;
+const HBF={curly:curl,ponytail:()=>(x,y)=>y===23&&x>=41&&x<=42?'#ff6fae':null,pigtails:()=>(x,y)=>y===22?'#ff6fae':null};
+const SPIKES=[[[23,16],[24,9],[28,13]],[[27,13],[29,7],[32,12]],[[31,12],[34,6],[36,12]],[[35,13],[39,8],[40,16]]].map(poly);
+
+function faceDraw(P,t){
+ const E='#2a2230',M='#7a2635',T='#ff8b9a';
+ const open=x=>{P.dots([[x,21],[x,22],[x,23],[x+1,22],[x+1,23]],E);P.set(x+1,21,'#ffffff')};
+ const big=x=>{P.dots([[x,20],[x,21],[x,22],[x,23],[x+1,21],[x+1,22],[x+1,23]],E);P.set(x+1,20,'#ffffff')};
+ const shut=x=>P.dots([[x-1,23],[x,22],[x+1,22],[x+2,23]],E);
+ const smile=[[30,26],[33,26],[31,27],[32,27]];
+ if(t==='smile'){open(27);open(35);P.dots(smile,M)}
+ if(t==='laugh'){shut(27);shut(35);P.dots([[30,26],[31,26],[32,26],[33,26],[30,27],[33,27],[31,28],[32,28]],M);P.dots([[31,27],[32,27]],T)}
+ if(t==='wink'){open(27);shut(35);P.dots(smile,M)}
+ if(t==='wow'){big(27);big(35);P.dots([[31,26],[32,26],[31,27],[32,27]],M)}
+ if(t==='brave'){open(27);open(35);P.dots([[30,27],[31,27],[32,27],[33,26]],M)}
+ if(t==='sleepy'){P.dots([[26,22],[27,22],[28,22],[35,22],[36,22],[37,22]],E);P.dots([[31,27],[32,27]],M);P.dots([[41,14],[42,14],[42,15],[41,16],[42,16]],'#ffffff')}
+ if(t==='tongue'){open(27);shut(35);P.dots([[30,26],[31,26],[32,26],[33,26]],M);P.dots([[32,27],[33,27],[32,28]],T)}
+ if(t==='love'){P.stamp(26,21,['x.x','xxx','.x.'],'#e8343a');P.stamp(35,21,['x.x','xxx','.x.'],'#e8343a');P.dots(smile,M)}
+ if(t==='proud'){shut(27);shut(35);P.dots([[29,26],[34,26],[30,27],[31,27],[32,27],[33,27]],M)}
+}
+function cheekDraw(P,t,sk){
+ if(t==='blush')P.dots([[25,25],[26,25],[37,25],[38,25]],'#ff8fa3');
+ if(t==='freckle')P.dots([[25,24],[27,25],[25,26],[38,24],[36,25],[38,26]],dk(sk,.35));
+ if(t==='band'){P.draw(rect(35,24,38,25),{c:'#f3d7a7',line:false});P.dots([[36,24],[37,24],[36,25],[37,25]],'#e3bc84')}
+ if(t==='star')P.stamp(36,24,['.y.','yyy','.y.'],'#ffd23f');
+ if(t==='nose'){P.dots([[31,24],[32,24],[31,25],[32,25]],'#ff5a6a');P.set(32,24,'#ffb3ba')}
+}
+function lowerBody(s,po,P){
+ const jc=s.jacketColor,pc=s.patColor,gc=s.gearColor,gp=s.gearPatColor,T=po.tilt||0,tp=pts=>pts.map(([x,y])=>[x,y+(x-32)*T]);
+ if(!po.ski&&s.pose!=='carry'){
+  if(s.gear==='ski')for(const[o,q]of[[0,0],[-4,5]]){P.draw(poly(tp([[13+o,51+q],[50+o,51+q],[52+o,49+q],[54+o,49+q],[53+o,51+q],[51+o,53+q],[13+o,53+q]])),tone(gc,{fn:gearFn(s.gearPat,gp,13+o,54+o,x=>x)}));
+   const ba=s.gearPat==='race'?gp:'#8a94a3';for(const bx of[22+o,23+o,40+o,41+o]){const ty=Math.round(51+q+(bx+.5-32)*T);P.set(bx,ty-1,(bx===23+o||bx===40+o)?ba:'#3a3f4a');P.set(bx,ty-2,'#3a3f4a')}}
+  if(s.gear==='board')P.draw(poly(tp([[14,51],[49,51],[51,51.6],[52,52.5],[51,53.4],[49,54],[14,54],[12,53.4],[11,52.5],[12,51.6]])),tone(gc,{fn:gearFn(s.gearPat,gp,11,52,x=>x)}));
+ }
+ const pantC=s.suit==='one'||s.suit==='race'?jc:s.pantsColor,ps=s.suit==='race'?(x=>x===26||x===37?pc:null):s.suit==='block'?((x,y)=>y>=43?(y===44?'#2a2d34':pc):null):null;
+ const ft=po.feet||[[27.5,50],[35.5,50]];
+ if(po.feet)ft.forEach(([fx,fy],i)=>P.draw(seg(i?35.5:28.5,39,fx,fy-5,2.6),tone(pantC,{fn:s.suit==='block'?((x,y)=>y>=fy-7?(y===fy-6?'#2a2d34':pc):null):null})));
+ else{P.draw(rect(26,39,30,46),tone(pantC,{fn:ps}));P.draw(rect(33,39,37,46),tone(pantC,{fn:ps}))}
+ const bc=s.bootsColor,bk=s.bootsAcc,lights=['#ff6fae','#ffd23f','#3fb8ff','#8ed12f'];
+ ft.forEach(([fx,fy],i)=>{const x0=fx-2.5,outer=x=>i===0?x<=x0+2:x>=x0+3;
+  if(s.boots==='race')P.draw(rrect(x0,fy-8,x0+5,fy),{c:bc,d:dk(bc,.2),l:lt(bc,.22),fn:(x,y)=>y===fy?'#1d1f24':y===fy-8||y===fy-7?(x===x0||x===x0+5?dk(bk,.3):bk):(y===fy-5||y===fy-2)&&outer(x)?bk:y===fy-4&&outer(x)?'#c9cfd8':null});
+  else if(s.boots==='fur'){P.draw(rrect(x0,fy-4,x0+5,fy),{c:bc,d:dk(bc,.18),l:lt(bc,.3),fn:(x,y)=>y===fy?'#5b3a26':null});P.draw(rrect(x0-1,fy-6,x0+6,fy-4),{c:'#fff7ea',d:'#e6dccb',fn:(x,y)=>(x+y)%2?'#efe6d6':null})}
+  else P.draw(rrect(x0,fy-5,x0+5,fy),{c:bc,d:dk(bc,.18),l:lt(bc,.3),fn:(x,y)=>y===fy?(s.boots==='light'?lights[x%4]:'#2a2d34'):y===fy-5?dk(bc,.14):s.boots==='ski'&&(y===fy-3||y===fy-1)&&x>x0&&x<x0+5?bk:s.boots==='light'&&y===fy-3&&x===x0+2?'#ffffff':null});
+ });
+ if(s.gear==='board'&&s.pose!=='carry')for(const[fx,fy]of ft){const x0=fx-2.5;for(let x=x0-1;x<=x0+6;x++){P.set(x,fy-4,'#2a2d34');P.set(x,fy-2,'#2a2d34')}}
+}
+function upperBody(s,po,P){
+ const sk=s.skin,hc=s.hairColor,jc=s.jacketColor,pc=s.patColor,gc=s.gearColor,gp=s.gearPatColor,[hl,hr]=handsOf(s),cov=covers(s.hat);
+ if(HB[s.hair])P.draw(HB[s.hair],tone(hc,{fn:HBF[s.hair]?HBF[s.hair](hc):null}));
+ if(s.decor==='pack')P.draw(rrect(22,29,41,41),tone('#2ec4b6'));
+ if(s.pose==='carry'&&s.gear==='ski'){for(const[x0,top]of[[44,13],[47,11]])P.draw(or(rect(x0,top,x0+2,top+43),ell(x0+1.5,top-.5,1.5,2.5)),tone(gc,{fn:gearFn(s.gearPat,gp,-(top+43),-(top-3),(x,y)=>-y)}));for(let x=44;x<=49;x++){P.set(x,35,'#2a2d34');P.set(x,36,'#2a2d34')}}
+ if(s.pose==='carry'&&s.gear==='board'){P.draw(or(rect(43,16,50,50),ell(46.5,16,3.5,2.6),ell(46.5,50,3.5,2.6)),tone(gc,{fn:gearFn(s.gearPat,gp,-53,-13,(x,y)=>-y)}));for(let x=43;x<=50;x++)for(const y of[26,27,38,39])P.set(x,y,'#2a2d34')}
+ const poles=s.gear==='ski'&&s.pole!=='none'&&!po.ski,paths=poles?polePaths(s.pose,s.pole==='race'):[];
+ if(poles&&s.pose==='tuck')for(const p of paths)drawPole(P,p,s.poleColor,s.gripColor);
+ const puffer=s.suit==='puffer',block=s.suit==='block',pf=block?(x,y)=>y<=32||(y===33&&x<=29)?pc:(y>=33&&(x<=26||x>=37))?'#2a2d34':(x===30||x===33)?'#2a2d34':null:patFn(s.pattern,pc,jc);
+ P.draw(puffer?rrect(24,29,39,40):rrect(25,29,38,40),tone(jc,{fn:(x,y)=>{const r=pf(x,y);if(r)return r;if(puffer&&(y-29)%3===2)return dk(jc,.2);if(s.suit==='race'&&(x===26||x===37))return pc;if(x===31&&y>=30&&s.pattern!=='half')return dk(jc,.35);return null}}));
+ if(block){P.dots([[28,30],[28,31],[35,30],[35,31]],'#2a2d34');P.draw(rrect(25,26,38,30),tone(pc))}else if(s.pattern!=='half')P.set(31,31,'#c9cfd8');
+ if(s.suit==='one'){for(let x=25;x<=38;x++)P.set(x,40,dk(jc,.4));P.dots([[31,40],[32,40]],'#c9cfd8')}
+ if(s.suit==='bib'){const bp=s.pantsColor;P.draw(rrect(28,34,35,40),tone(bp));for(let y=29;y<=33;y++){P.set(27,y,bp);P.set(36,y,bp)}P.dots([[28,35],[35,35]],light(bp)?'#2a2d34':'#ffd23f')}
+ const med={gold:['#ffcc33','#d99a1a','#fff0a0'],silver:['#d6dde6','#9aa6b4','#ffffff'],bronze:['#d98a4a','#a85f2a','#f4b98a']}[s.decor];
+ if(med){line(28,29,31,35,(x,y)=>{P.set(x,y,'#e8343a');P.set(x+1,y,'#e8343a')});line(35,29,32,35,(x,y)=>{P.set(x,y,'#1f5fd6');P.set(x-1,y,'#1f5fd6')});P.draw(ell(32,37.5,2.3,2.3),{c:med[0],d:med[1],l:med[2]});P.set(32,37,med[2])}
+ if(s.decor==='number'){P.draw(rrect(27,31,36,38),{c:'#ffffff',d:'#d9dee6'});P.stamp(29,32,['.x.','xx.','.x.','.x.','xxx'],'#e8343a');P.stamp(33,32,['xxx','..x','.x.','.x.','.x.'],'#e8343a')}
+ if(s.decor==='pack'){for(let y=29;y<=39;y++){P.set(27,y,'#2a2d34');P.set(36,y,'#2a2d34')}for(let x=28;x<=35;x++)P.set(x,34,'#2a2d34');P.dots([[31,34],[32,34]],'#c9cfd8')}
+ for(const[[sx,sy],[hx,hy]]of[[[26.5,31],hl],[[37.5,31],hr]]){const d=Math.hypot(sx-hx,sy-hy)||1;
+  P.draw(seg(sx,sy,hx+(sx-hx)/d*2,hy+(sy-hy)/d*2,1.7),tone(jc,{fn:(x,y)=>{if(block){const r=Math.hypot(x+.5-sx,y+.5-sy);return r<4.2?pc:r<5.7?'#2a2d34':null}return s.pattern==='shoulder'&&y<=31?pc:puffer&&y%3===0?dk(jc,.2):null}}))}
+ if(poles&&s.pose!=='tuck')for(const p of paths)drawPole(P,p,s.poleColor,s.gripColor);
+ const gl=s.gloveColor;
+ for(const[cx,cy]of[hl,hr]){const d=cx<32?1:-1,tx=d>0?Math.floor(cx+2.5):Math.floor(cx-3);
+  const base=s.glove==='finger'?or(ell(cx,cy-.4,2.3,2.1),rect(cx-2.5,cy+1,cx-2.5,cy+2),rect(cx-.5,cy+1,cx-.5,cy+3),rect(cx+1.5,cy+1,cx+1.5,cy+2),rect(tx,cy-2,tx,cy-1)):or(ell(cx,cy,2.4,2.4),rect(tx,cy-2,tx,cy-1));
+  P.draw(base,tone(gl,{fn:(x,y)=>y<=cy-2?dk(gl,.18):s.glove==='stripe'&&y===cy?(light(gl)?'#2a2d34':'#ffffff'):null}));
+  if(s.glove==='fur')P.draw(ell(cx,cy-2.4,2.9,1.3),{c:'#fff7ea',d:'#e6dccb'});
+ }
+ const nc=s.neckColor,np=light(nc)?'#2a2d34':'#ffffff';
+ if(s.neck==='scarf'){P.draw(rrect(34,30,36,37),tone(nc,{fn:(x,y)=>y===32||y===34?np:null}));P.dots([[34,38],[36,38]],nc);P.draw(rrect(26,28,37,30),tone(nc,{fn:x=>x%3===0?np:null}))}
+ if(s.neck==='warmer')P.draw(rrect(27,26,36,31),tone(nc,{fn:x=>x%2?dk(nc,.12):null}));
+ if(s.neck==='bandana')P.draw(poly([[25.5,28],[38.5,28],[32,35.5]]),tone(nc,{fn:(x,y)=>(x+y)%3===0&&y>28?np:null}));
+ if(s.neck==='bow'){P.draw(poly([[26,27.5],[31.5,29.6],[31.5,30.4],[26,32.5]]),tone(nc));P.draw(poly([[38,27.5],[32.5,29.6],[32.5,30.4],[38,32.5]]),tone(nc));P.draw(rect(31,29,32,31),tone(dk(nc,.12)))}
+ if(s.hair==='braid')for(const bx of[23.5,40.5]){const fx=Math.floor(bx);for(const by of[29.5,32.5,35.5,38.5])P.draw(ell(bx,by,1.8,1.7),tone(hc));P.draw(rect(fx-1,40,fx+1,40),{c:'#ffd23f'});P.draw(rect(fx,41,fx,42),tone(hc))}
+ P.draw(or(ell(32,21.5,8.2,7.6),ell(23.6,23.5,1.5,1.7),ell(40.4,23.5,1.5,1.7)),{c:sk,d:dk(sk,.12)});
+ P.dots([[23,23],[40,23]],dk(sk,.2));
+ cheekDraw(P,s.cheek,sk);faceDraw(P,s.face);
+ if(EDGE[s.hair]){const fr=and(HE,(x,y)=>y<=EDGE[s.hair](x));P.draw(s.hair==='spiky'&&!cov?or(fr,...SPIKES):fr,tone(hc))}
+ if(s.hair==='curly')P.draw(or(and(ell(32,16.5,9,5.5),(x,y)=>y<=19),...[[24,20,2.4],[27,18.5,2.4],[30.5,17.5,2.5],[33.5,17.5,2.5],[37,18.5,2.4],[40,20,2.4]].map(([x,y,r])=>ell(x,y,r,r))),tone(hc,{fn:curl(hc)}));
+ if(s.hair==='bun'&&!cov){P.draw(ell(32,8.6,3.4,3),tone(hc));P.dots([[30,11],[31,11],[32,11],[33,11]],'#ff6fae')}
+ if(s.face==='brave')P.dots([[26,19],[27,19],[28,20],[37,19],[36,19],[35,20]],'#2a2230');
+ const hk=s.hatColor,hp=s.hatPat,sy=s.goggle==='up'?16:12;
+ if(s.hat==='h_cat')for(const[p,q]of[[[[22,15],[24,5],[30,11]],[[24,12],[24.6,8],[27.5,11]]],[[[42,15],[40,5],[34,11]],[[40,12],[39.4,8],[36.5,11]]]]){P.draw(poly(p),tone(hk));P.draw(poly(q),{c:hp,line:false})}
+ if(s.hat==='h_dino')for(const[c,b]of[[25.5,13.8],[29.5,12],[34.5,12],[38.5,13.8]])P.draw(poly([[c-2.2,b],[c,b-4.6],[c+2.2,b]]),tone(hp));
+ if(s.hat==='beanie_bear')for(const x of[24,40])P.draw(ell(x,11,2.7,2.7),tone(hk,{fn:(px,py)=>Math.abs(px+.5-x)<1.2&&Math.abs(py+.5-11)<1.2?hp:null}));
+ if(isHelmet(s.hat)){
+  P.draw(or(and(ell(32,19.8,10.4,9.6),(x,y)=>y<=20),rrect(22,18,24,25),rrect(39,18,41,25)),tone(hk,{fn:s.hat==='h_stripe'?(x,y)=>(x===31||x===32)&&y<=20?hp:null:null}));
+  if(s.hat==='helmet'||s.hat==='h_cat')P.dots([[29,11],[34,11],[29,12],[34,12]],dk(hk,.3));
+  if(s.hat==='h_vent'){for(const x0 of[22,38])P.draw(rrect(x0,18,x0+3,26),tone('#2a2d34'));P.dots([[28,11],[28,12],[28,13],[29,11],[29,12],[29,13],[34,11],[34,12],[34,13],[35,11],[35,12],[35,13],[24,16],[25,16],[38,16],[39,16]],'#2a2d34')}
+  P.dots([[25,14],[26,13],[27,12]],lt(hk,.6));
+  if(s.hat==='h_bolt')P.stamp(35,sy,['..yy','.yy.','yyyy','.yy.','yy..'],hp);
+  if(s.hat==='h_star')P.stamp(34,sy,['..y..','.yyy.','yyyyy','.yyy.','.y.y.'],hp);
+  if(s.hat==='h_visor'){const lc=s.lens;P.draw(rrect(24,18,39,24),{c:lc,d:dk(lc,.3),l:lt(lc,.35),fn:(x,y)=>(x+y)%7<2?lt(lc,.65):null})}
+ }
+ if(s.hat==='beanie'||s.hat==='beanie_bear'){
+  P.draw(and(ell(32,18.6,9.6,8.4),(x,y)=>y<=17),tone(hk,{fn:s.hat==='beanie'?(x,y)=>y===12||y===13?hp:null:null}));
+  P.draw(rrect(22,16,41,20),{c:dk(hk,.1),fn:x=>x%2?dk(hk,.24):null});
+  if(s.hat==='beanie')P.draw(ell(32,9.6,2.7,2.5),tone(hp));
+ }
+ if(s.hat==='trapper'){
+  for(const x0 of[21,38])P.draw(rrect(x0,17,x0+4,28),tone(hk));
+  P.draw(and(ell(32,18.6,9.6,8.4),(x,y)=>y<=17),tone(hk));
+  P.draw(rrect(22,15,41,18),{c:hp,d:dk(hp,.12),fn:(x,y)=>(x+y)%2?dk(hp,.07):null});
+  for(const x of[23,40]){P.dots([[x,29],[x,30],[x,31]],'#3a3f4a');P.draw(ell(x+.5,33,1.4,1.4),tone(hp))}
+ }
+ if(s.hat==='muff'){
+  P.draw(and(ell(32,21,10.2,10.4),(x,y)=>y<=21&&((x+.5-32)/8.6)**2+((y+.5-21)/8.8)**2>1),{c:dk(hk,.1)});
+  for(const cx of[22.6,41.4])P.draw(ell(cx,23.5,2.9,3.3),tone(hk,{fn:(x,y)=>(x+y)%3===0?lt(hk,.3):null}));
+ }
+ const lc=s.lens,fr=s.frame,lens=y0=>(x,y)=>{const r=y-y0;if((x+y)%7<2)return lt(lc,.65);return r===0?lt(lc,.35):r>=3?dk(lc,.3):lc};
+ if(s.goggle==='eyes'&&s.hat!=='h_visor'){P.draw(rect(21,21,42,22),{c:fr,d:dk(fr,.25)});P.draw(rrect(24,19,39,25),tone(fr));P.draw(rect(25,20,38,24),{c:lc,line:false,fn:lens(20)});P.dots([[31,25],[32,25]],sk)}
+ if(s.goggle==='wide'&&s.hat!=='h_visor'){const mk=light(fr)?'#2a2d34':'#ffffff';P.draw(rect(20,20,43,23),{c:fr,d:dk(fr,.25)});P.dots([[20,21],[21,21],[22,21],[41,21],[42,21],[43,21]],mk);P.draw(rrect(23,18,40,25),tone(fr));
+  P.draw(rect(24,19,39,24),{c:lc,line:false,fn:(x,y)=>{let c=mix(lt(lc,.25),mix(lc,'#9a5cff',.5),(x-24)/15);if(y===19)c=lt(c,.3);if(y>=23)c=dk(c,.22);if((x+y)%9<2&&y<23)c=lt(c,.55);return c}});P.dots([[31,24],[32,24],[31,25],[32,25]],sk)}
+ if(s.goggle==='up'){P.draw(rect(21,11,42,12),{c:fr,d:dk(fr,.25)});P.draw(rrect(25,10,38,14),tone(fr));P.draw(rect(26,11,37,13),{c:lc,line:false,fn:lens(11)})}
+ if(s.goggle==='sun'){const dl=dk(lc,.45);for(const x0 of[25,33]){P.draw(rrect(x0,20,x0+5,24),tone(fr));P.draw(rect(x0+1,21,x0+4,23),{c:dl,line:false,fn:(x,y)=>x===x0+1&&y===21?lt(lc,.5):null})}P.dots([[22,21],[23,21],[24,21],[39,21],[40,21],[41,21],[31,21],[32,21]],fr)}
+ if(s.goggle==='glasses'){for(const x0 of[25,33]){for(let x=x0;x<=x0+5;x++){P.set(x,20,fr);P.set(x,24,fr)}for(let y=21;y<=23;y++){P.set(x0,y,fr);P.set(x0+5,y,fr)}P.set(x0+4,21,'#ffffff')}P.dots([[31,21],[32,21],[22,21],[23,21],[24,21],[39,21],[40,21],[41,21]],fr)}
+ if(s.pose==='wave')P.dots([[48,19],[49,20],[49,21],[48,22],[51,17],[52,18],[52,19],[52,20],[52,21],[51,22]],'#ffffff');
+ if(s.pose==='cheer'){P.stamp(7,15,['.y.','yyy','.y.'],'#ffd23f');P.stamp(54,15,['.y.','yyy','.y.'],'#ffd23f')}
+}
+function rotLayer(X,deg,cx,cy){const t=deg*Math.PI/180,c=Math.cos(t),sn=Math.sin(t),O=new Px();
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const rx=x+.5-cx,ry=y+.5-cy,sx=Math.floor(rx*c-ry*sn+cx),sy=Math.floor(rx*sn+ry*c+cy);if(sx>=0&&sy>=0&&sx<W&&sy<H){const v=X.a[sy*W+sx];if(v)O.a[y*W+x]=v}}return O}
+const rotPt=([x,y],deg,dy)=>{const t=deg*Math.PI/180,rx=x-32,ry=y-40;return[32+rx*Math.cos(t)+ry*Math.sin(t),40-rx*Math.sin(t)+ry*Math.cos(t)+dy]};
+function flipLayer(P){for(let y=0;y<H;y++){const r=P.a.slice(y*W,y*W+W).reverse();for(let x=0;x<W;x++)P.a[y*W+x]=r[x]}}
+function strip(T,Q,w0,w1){const dx=Q[0]-T[0],dy=Q[1]-T[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;return poly([[T[0]+nx*w0,T[1]+ny*w0],[Q[0]+nx*w1,Q[1]+ny*w1],[Q[0]-nx*w1,Q[1]-ny*w1],[T[0]-nx*w0,T[1]-ny*w0]])}
+function gearTech(s,po,P){
+ const gc=s.gearColor,gp=s.gearPatColor,sh=GND[(BGS[s.bg]||BGS.day).g].sh;
+ const skis=s.gear!=='ski'?[]:po.ski==='v'?[[[21,43.5],[29.8,64]],[[43,43.5],[34.2,64]]]:po.ski==='stem'?[[[28.8,44],[27.3,64]],[[42.5,44.3],[34.5,64]]]:[[[41,43.2],[30.5,61.4]],[[33,48.2],[22.5,66.4]]];
+ const board=s.gear==='board'?[[43.3,46.8],[21.7,60.2]]:null;
+ if(po.trail&&s.gear!=='none'){const tc='#b9cfe6';
+  for(const[tx,ty]of board?[board[0]]:skis.map(k=>k[0])){let px=tx,py=ty;
+   if(po.trail===2)for(let i=0;i<6;i++){const nx=px+4,ny=py+(i%2?3:-3);line(Math.round(px),Math.round(py),Math.round(nx),Math.round(ny),(x,y)=>P.set(x,y,tc));px=nx;py=ny}
+   else for(let t=1;t<=24;t++){const u=t/24,x=tx+(64-tx)*u,y=ty-15*u+6*u*(1-u);line(Math.round(px),Math.round(py),Math.round(x),Math.round(y),(a,b)=>P.set(a,b,tc));px=x;py=y}}}
+ for(const[T,Q]of skis)P.draw(strip([T[0]+1.5,T[1]+2.5],[Q[0]+1.5,Q[1]+2.5],1.2,2),{c:sh,line:false});
+ if(board)P.draw(strip([board[0][0]+1.5,board[0][1]+2.5],[board[1][0]+1.5,board[1][1]+2.5],2.8,2.8),{c:sh,line:false});
+ for(const[T,Q]of skis){const dx=Q[0]-T[0],dy=Q[1]-T[1],L=Math.hypot(dx,dy),al=(x,y)=>((x+.5-T[0])*dx+(y+.5-T[1])*dy)/L,pf=gearFn(s.gearPat,gp,0,L,al);
+  P.draw(strip(T,Q,1.2,2),tone(gc,{fn:(x,y)=>(pf&&pf(x,y))||(al(x,y)>L-2.2?lt(gc,.45):null)}))}
+ if(board){const[T,Q]=board,dx=Q[0]-T[0],dy=Q[1]-T[1],L=Math.hypot(dx,dy),al=(x,y)=>((x+.5-T[0])*dx+(y+.5-T[1])*dy)/L;P.draw(or(strip(T,Q,2.8,2.8),ell(T[0],T[1],2.8,2.8),ell(Q[0],Q[1],2.8,2.8)),tone(gc,{fn:gearFn(s.gearPat,gp,-2,L+2,al)}))}
+ if(po.spray&&s.gear!=='none'){const r=rng(9);for(let i=0;i<po.spray;i++){const a=(-125+r()*110)*Math.PI/180,d=2+r()*(4+po.spray/5),x=Math.round(40+Math.cos(a)*d*1.2),y=Math.round(49+Math.sin(a)*d);P.set(x,y,y+CY<47||r()<.45?'#ffffff':'#b4cbe6');if(r()<.2)P.set(x+1,y,'#ffffff')}}
+}
+function figure(s,P){
+ const pn=eff(s),po=POSE[pn],L=new Px(),U=new Px(),dy=po.dy||0,lift=po.lift||0;
+ lowerBody(s,po,L);upperBody(s,po,U);
+ if(po.ski){
+  const G=new Px();gearTech(s,po,G);blit(P,G,0);blit(P,L,0);
+  if(s.gear==='ski'&&s.pole!=='none'){const hs=handsOf(s).map(h=>rotPt(h,po.lean||0,dy));
+   po.tips.forEach((tp,i)=>{const[hx,hy]=hs[i],ux=hx-tp[0],uy=hy-tp[1],ul=Math.hypot(ux,uy)||1,g=[Math.round(hx+ux/ul*3.5),Math.round(hy+uy/ul*3.5)],t=[Math.round(tp[0]),Math.round(tp[1])];
+    const pts=s.pole==='race'?[g,[Math.round(g[0]+(t[0]-g[0])*.6+(i?1.5:-1.5)),Math.round(g[1]+(t[1]-g[1])*.6)],t]:[g,t];drawPole(P,pts,s.poleColor,s.gripColor)})}
+  blit(P,po.lean?rotLayer(U,po.lean,32,40):U,dy);
+  if(po.flip)flipLayer(P);
+ }else{
+  blit(P,L,-lift);blit(P,U,dy-lift);
+  if(pn==='tuck')for(const y of[20,26,32])for(const x of[1,2,3,5,6,8])P.set(x,y,'#ffffff');
+ }
+}
+function flakesStatic(P){const r=rng(5);for(let i=0;i<54;i++){const x=Math.floor(r()*W),y=Math.floor(r()*H);P.set(x,y,'#ffffff');if(r()<.25){P.set(x+1,y,'#ffffff');P.set(x,y+1,'#ffffff');P.set(x+1,y+1,'#ffffff')}}}
+function tagDraw(P,s,t){
+ const st=s.tag,f=FONT[s.tagFont]||FONT.jua,w=Math.min(st==='banner'?48:58,Math.round(8+[...t].length*5*f.sc)),x0=Math.round(32-w/2),x1=x0+w-1,c=s.tagColor,ln=dk(c,.55),tc=tone(c,{line:ln});
+ if(st==='round')P.draw(or(rect(x0+3,70,x1-3,77),ell(x0+3.5,74,3.6,4.1),ell(x1-2.5,74,3.6,4.1)),tc);
+ else if(st==='banner'){const d=dk(c,.25);P.draw(poly([[x0-5,72],[x0+1,72],[x0+1,79],[x0-5,79],[x0-2.5,75.5]]),tone(d,{line:ln}));P.draw(poly([[x1+6,72],[x1,72],[x1,79],[x1+6,79],[x1+3.5,75.5]]),tone(d,{line:ln}));P.draw(rect(x0,70,x1,76),tc)}
+ else if(st==='square')P.draw(rect(x0,70,x1,77),{c,d:dk(c,.12),line:ln});
+ else if(st==='bubble')P.draw(or(rr(x0,70,x1,77,2),poly([[29.5,70.5],[32,66.5],[34.5,70.5]])),{c,d:dk(c,.1),line:ln});
+ else if(st==='glass')P.draw(rr(x0,70,x1,77,2),{c,alpha:.55,line:false});
+ else if(st==='line'){for(let x=x0+1;x<x1;x++){P.set(x,70,c);P.set(x,77,c)}for(let y=71;y<=76;y++){P.set(x0,y,c);P.set(x1,y,c)}}
+ else if(st==='wood'){P.draw(rect(x0+3,77,x0+4,79),{c:dk(c,.3),line:false});P.draw(rect(x1-4,77,x1-3,79),{c:dk(c,.3),line:false});P.draw(rrect(x0,70,x1,77),tc)}
+ const txt=s.tagText,mode=st==='none'?(s.tagOutline?'outline':'flat'):st==='glass'||st==='line'?'flat':'shadow';
+ return{t,x:32,cy:st==='banner'?73.4:73.9,w,c:txt,sh:mode==='outline'?(light(txt)?'#22203a':'#ffffff'):light(txt)?dk(c,.5):lt(c,.5),fs:5.2,ff:f.ff,wt:f.wt,sc:f.sc,mode};
+}
+function signDraw(P,s){
+ const t=(s.signWord||'').trim();if(!t)return null;
+ const st=s.signStyle,c=s.signColor,f=FONT[s.signFont]||FONT.jua,w=Math.min(60,Math.round(12+[...t].length*4.6*f.sc)),x0=Math.round(32-w/2),x1=x0+w-1;
+ if(st==='glass')P.draw(rr(x0,2,x1,10,2),{c,alpha:.5,line:false});
+ if(st==='pill'){P.draw(or(rect(x0+4,2,x1-4,10),ell(x0+4.5,6.5,4.5,4.6),ell(x1-3.5,6.5,4.5,4.6)),{c,line:false});for(let x=x0+3;x<=x1-3;x++)P.blend(x,11,'#000000',.18)}
+ if(st==='line'){for(let x=x0+1;x<x1;x++){P.set(x,2,c);P.set(x,10,c)}for(let y=3;y<=9;y++){P.set(x0,y,c);P.set(x1,y,c)}}
+ if(st==='band'){P.draw(rect(0,2,63,10),{c,alpha:.45,line:false});for(let x=0;x<W;x++)P.blend(x,11,s.signText,.7)}
+ const tc=s.signText,mode=st==='text'&&s.signOutline?'outline':'flat';
+ return{t,x:32,cy:6.4,w:st==='band'?60:w,c:tc,sh:light(tc)?'#22203a':'#ffffff',fs:5,ff:f.ff,wt:f.wt,sc:f.sc,mode};
+}
+function build(s,o={}){
+ const bg=new Px(),ch=new Px(),top=new Px();
+ scene(s,bg,!o.noChar);const sg=o.noSign?null:signDraw(bg,s);if(!o.noChar)figure(s,ch);
+ if((BGS[s.bg]||{}).flakes&&o.flakes!=='live')flakesStatic(top);
+ const nm=o.noChar||o.noName?'':(o.name!=null?o.name:s.name.trim());
+ const tg=nm?tagDraw(top,s,nm):null;
+ return{bg,ch,top,labels:[sg,tg].filter(Boolean)};
+}
+function merge(B,dy){const a=B.bg.a.slice(),c=B.ch.a;
+ for(let y=0;y<H;y++){const yy=y+dy;if(yy<0||yy>=H)continue;for(let x=0;x<W;x++){const v=c[y*W+x];if(v)a[yy*W+x]=v}}
+ B.top.a.forEach((v,i)=>{if(v)a[i]=typeof v==='string'?v:mix(a[i]||'#000000',v[0],v[1])});return a}
+function paint(ctx,Wc,Hc,arr,crop,labels){
+ const[cx,cy,cw,chh]=crop,sx=Wc/cw,sy=Hc/chh;ctx.clearRect(0,0,Wc,Hc);
+ for(let y=cy;y<cy+chh;y++){const y0=Math.round((y-cy)*sy),y1=Math.round((y-cy+1)*sy);let x=cx;
+  while(x<cx+cw){const c=arr[y*W+x];let e=x+1;while(e<cx+cw&&arr[y*W+e]===c)e++;if(c){ctx.fillStyle=c;const x0=Math.round((x-cx)*sx);ctx.fillRect(x0,y0,Math.round((e-cx)*sx)-x0,y1-y0)}x=e}}
+ for(const L of labels||[]){const font=f=>`${L.wt||400} ${f}px "${L.ff||'Jua'}", "Noto Sans KR", sans-serif`;let fs=L.fs*(L.sc||1)*sy;ctx.font=font(fs);const mw=(L.w-4)*sx,tw=ctx.measureText(L.t).width;if(tw>mw){fs*=mw/tw;ctx.font=font(fs)}
+  ctx.textAlign='center';ctx.textBaseline='middle';const tx=(L.x-cx)*sx,ty=(L.cy-cy)*sy;
+  if(L.mode==='outline'){ctx.lineJoin='round';ctx.lineWidth=Math.max(2,fs*.18);ctx.strokeStyle=L.sh;ctx.strokeText(L.t,tx,ty)}else if(L.mode==='shadow'){ctx.fillStyle=L.sh;ctx.fillText(L.t,tx,ty+.5*sy)}
+  ctx.fillStyle=L.c;ctx.fillText(L.t,tx,ty)}
+}
+
+/* ---------- words ---------- */
+const adj=h=>{const c=PAL.find(c=>c[2]===h)||LENS.find(c=>c[2]===h);return c?c[1]:''};
+const bat=t=>{const c=t.charCodeAt(t.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0};
+const obj=t=>bat(t)?'을':'를';
+function describe(s){
+ const nm=s.name.trim(),who=nm?nm+(bat(nm)?'은':'는'):'나는',sg=(s.signWord||'').trim();
+ const hn=hatNoun(s),hat=s.hat==='none'?'':`${adj(s.hatColor)} ${hn}${obj(hn)} ${s.hat==='muff'?'하고':'쓰고'} `;
+ const sn={two:'스키복',one:'원피스 스키복',bib:'멜빵 스키복',puffer:'패딩 점퍼',race:'레이싱 슈트',block:'컬러블록 스키복'}[s.suit];
+ let t=sg?`간판에는 "${sg}"${bat(sg)?'이라고':'라고'} 써 있어요. `:'';
+ t+=`${who} ${hat}${adj(s.jacketColor)} ${sn}${obj(sn)} 입었어요.`;
+ if(s.goggle==='eyes'&&s.hat!=='h_visor')t+=` ${adj(s.lens)} 고글을 썼어요.`;
+ if(s.goggle==='wide'&&s.hat!=='h_visor')t+=` ${adj(s.lens)} 와이드 고글을 썼어요.`;
+ if(s.goggle==='up')t+=' 고글은 이마에 올렸어요.';
+ if(s.goggle==='sun')t+=' 선글라스를 꼈어요.';
+ if(s.goggle==='glasses')t+=' 안경을 썼어요.';
+ if(s.neck!=='none'){const k=neckNoun(s);t+=` 목에는 ${adj(s.neckColor)} ${k}${obj(k)} 했어요.`}
+ t+={gold:' 금메달을 걸었어요.',silver:' 은메달을 걸었어요.',bronze:' 동메달을 걸었어요.',number:' 번호표를 달았어요.',pack:' 배낭을 멨어요.'}[s.decor]||'';
+ const g=s.gear==='ski'?'스키':s.gear==='board'?'스노보드':'',ga=g?`${adj(s.gearColor)} ${g}${obj(g)}`:'';
+ const tq={bogen:'스키를 A자로 벌리고 보겐으로 천천히 내려가요!',stem:'슈템 턴으로 방향을 바꿔요!',parallel:'스키를 나란히 모으고 패러렐 턴을 해요!',short:'숏턴으로 리듬 있게 통통 내려가요!',carve:'카빙 턴으로 눈을 가르며 멋지게 돌아요!'}[s.pose];
+ if(tq)return t+' '+(s.gear==='ski'?tq:s.gear==='board'?`${ga} 타고 멋지게 턴을 해요!`:`${TECH[s.pose]} 자세를 연습해요!`);
+ t+=' '+({stand:g?`${ga} 타요!`:'눈 위에 서 있어요!',cheer:g?`${ga} 타고 만세를 해요!`:'만세를 해요!',wave:'손을 흔들며 인사해요. 안녕!',tuck:g?`${ga} 타고 활강 자세로 슝 내려가요!`:'활강 자세를 연습해요!',jump:g?`${ga} 타고 높이 점프해요!`:'높이 점프해요!',carry:g?`${ga} 들고 서 있어요.`:'눈 위에 서 있어요.'}[s.pose]);
+ return t;
+}
+function label(k,v,s){
+ for(const T of TABS)for(const r of T.rows)if(r.k===k){
+  if(r.colors){const c=r.colors.find(c=>c[2]===v);if(!c)return'';if(!r.noun)return c[0];return`${c[1]} ${typeof r.noun==='function'?r.noun(s):r.noun}`}
+  const it=(r.items||r.chips||(r.fonts?FONTS:[])).find(i=>i[0]===v);return it?it[1]:'';}
+ return'';
+}
+
+/* ---------- page ---------- */
+if(typeof document!=='undefined'&&document.getElementById('cv')){
+const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d'),buf=document.createElement('canvas'),bctx=buf.getContext('2d');
+const opts=$('#opts'),tabsEl=$('#tabs'),nameIn=$('#nm'),undoB=$('#undo'),msgEl=$('#msg');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S={...DEF},tab='pose',hist=[],B=null,hop=0,hopT=0,raf=0;
+const flk=Array.from({length:46},()=>({x:Math.random()*W,y:Math.random()*H,v:.08+Math.random()*.14,s:Math.random()<.25?2:1}));
+const live=()=>!!(BGS[S.bg]||{}).flakes&&!reduce;
+
+function sizeCv(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(64,Math.round(r.width*d)),h=Math.max(80,Math.round(r.height*d));if(cv.width===w&&cv.height===h)return false;cv.width=buf.width=w;cv.height=buf.height=h;return true}
+function present(){ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(buf,0,0);
+ if(live()){const sx=cv.width/W,sy=cv.height/H;ctx.fillStyle='#ffffff';for(const f of flk){const x=Math.floor(f.x),y=Math.floor(f.y),x0=Math.round(x*sx),y0=Math.round(y*sy);ctx.fillRect(x0,y0,Math.round((x+f.s)*sx)-x0,Math.round((y+f.s)*sy)-y0)}}}
+const tried=new Set();
+function loadFonts(labels,cb){if(!document.fonts)return;for(const L of labels||[]){const f=`${L.wt||400} 40px "${L.ff}"`,k=f+'|'+L.t;if(tried.has(k))continue;tried.add(k);try{if(!document.fonts.check(f,L.t))document.fonts.load(f,L.t).then(()=>cb(),()=>{})}catch(e){}}}
+function refresh(){if(!B)return;paint(bctx,buf.width,buf.height,merge(B,CY-hop),[0,0,W,H],B.labels);present();loadFonts(B.labels,refresh)}
+function loop(){raf=0;if(!live())return;for(const f of flk){f.y+=f.v;f.x+=Math.sin(f.y/5)*.04;if(f.y>=H){f.y=-2;f.x=Math.random()*W}}present();raf=requestAnimationFrame(loop)}
+function jump(){if(reduce){refresh();return}clearTimeout(hopT);const seq=[1,2,3,2,1,0];let i=0;const step=()=>{hop=seq[i++];refresh();if(i<seq.length)hopT=setTimeout(step,45)};step()}
+new ResizeObserver(()=>{if(sizeCv())refresh()}).observe(cv);
+
+function valid(st){
+ const o={...DEF};if(!st||typeof st!=='object')return o;
+ for(const T of TABS)for(const r of T.rows){if(r.input)continue;if(choices(r).includes(st[r.k]))o[r.k]=st[r.k]}
+ o.name=typeof st.name==='string'?st.name.slice(0,12):'';o.signWord=typeof st.signWord==='string'?st.signWord.slice(0,12):'';return o;
+}
+function store(){try{localStorage.setItem('ski-avatar-pixel',JSON.stringify(S))}catch(e){}}
+function drawStage(pop){
+ B=build(S,{flakes:'live'});if(pop)jump();else refresh();
+ if(live()&&!raf)raf=requestAnimationFrame(loop);
+ const d=describe(S);$('#say').textContent=d;stage.setAttribute('aria-label',d);undoB.disabled=!hist.length;store();
+}
+function drawTabs(){tabsEl.innerHTML=TABS.map(T=>`<button class="tab" type="button" role="tab" id="tab-${T.id}" data-t="${T.id}" aria-selected="${T.id===tab}">${T.label}</button>`).join('')}
+function drawPanel(){
+ const f=document.activeElement,fk=f&&f.dataset?f.dataset.k:null,fv=f&&f.dataset?f.dataset.v:null;
+ const T=TABS.find(t=>t.id===tab),th=[];
+ opts.setAttribute('aria-labelledby','tab-'+T.id);
+ opts.innerHTML=T.rows.map(r=>{
+  const body=r.input
+   ?`<label class="inl" for="sw">간판에 쓸 글자 (12자까지)<input id="sw" maxlength="12" autocomplete="off" placeholder="예: 곤지암 스키장, 우리 반 스키 캠프" value="${esc(S.signWord)}"></label>`
+   :r.chips
+   ?`<div class="chips">${r.chips.map(c=>`<button class="chip" type="button" data-k="${r.k}" data-v='${JSON.stringify(c[0])}' aria-pressed="${S[r.k]===c[0]}">${c[1]}</button>`).join('')}</div>`
+   :r.fonts
+   ?`<div class="chips">${FONTS.map(f=>`<button class="chip" type="button" data-k="${r.k}" data-v='${JSON.stringify(f[0])}' aria-pressed="${S[r.k]===f[0]}" style="font-family:'${f[2]}',sans-serif;font-weight:${f[3]};font-size:${Math.round(19*f[4])}px">${f[1]}</button>`).join('')}</div>`
+   :r.colors
+   ?`<div class="sws">${r.colors.map(c=>`<button class="sw" type="button" data-k="${r.k}" data-v='${JSON.stringify(c[2])}' aria-pressed="${S[r.k]===c[2]}"><i style="background:${c[2]}"></i>${c[0]}</button>`).join('')}</div>`
+   :`<div class="grid">${r.items.map(it=>{th.push({...S,...(T.id==='pose'?{}:{pose:'stand'}),...(r.ov||{}),[r.k]:it[0]});return`<button class="opt" type="button" data-k="${r.k}" data-v='${JSON.stringify(it[0])}' aria-pressed="${S[r.k]===it[0]}"><canvas data-i="${th.length-1}" aria-hidden="true"></canvas><span>${it[1]}</span></button>`}).join('')}</div>`;
+  const note=r.note?r.note(S):'';
+  return`<h2>${r.t}</h2>${body}${note?`<p class="note">${note}</p>`:''}`;
+ }).join('');
+ const crop=T.abs?T.crop:[T.crop[0],T.crop[1]+CY,T.crop[2],T.crop[3]],k=Math.max(2,Math.round(132/crop[2]));
+ for(const c of opts.querySelectorAll('canvas[data-i]')){c.width=crop[2]*k;c.height=crop[3]*k;const st=th[+c.dataset.i];const B2=build(T.sign&&!st.signWord.trim()?{...st,signWord:'우리 스키장'}:st,T.tag?{name:S.name.trim()||'이름',noSign:true}:T.sign||T.bgOnly?{noChar:T.bgOnly,noName:true}:{noName:true,noSign:true});const lb=T.tag||T.sign||T.bgOnly?B2.labels:[];paint(c.getContext('2d'),c.width,c.height,merge(B2,CY),crop,lb);loadFonts(lb,()=>{if(tab===T.id)drawPanel()})}
+ if(fk)for(const b of opts.querySelectorAll('[data-k]'))if(b.dataset.k===fk&&b.dataset.v===fv){b.focus({preventScroll:true});break}
+}
+function push(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()}
+function set(k,v){if(S[k]===v)return;push();S={...S,[k]:v};drawStage(true);drawPanel()}
+
+opts.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)set(b.dataset.k,JSON.parse(b.dataset.v))});
+opts.addEventListener('focusin',e=>{if(e.target.id==='sw')push()});
+opts.addEventListener('input',e=>{if(e.target.id==='sw'){S={...S,signWord:e.target.value.slice(0,12)};drawStage(false)}});
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;drawTabs();drawPanel();document.getElementById('tab-'+tab).focus({preventScroll:true})});
+undoB.onclick=()=>{if(!hist.length)return;S=valid(JSON.parse(hist.pop()));nameIn.value=S.name;drawStage(true);drawPanel()};
+$('#reset').onclick=()=>{push();S={...DEF,name:S.name};drawStage(true);drawPanel()};
+$('#rand').onclick=()=>{push();const pick=a=>a[Math.floor(Math.random()*a.length)],o={...S};
+ for(const T of TABS)for(const r of T.rows)if(!r.input)o[r.k]=pick(choices(r));
+ S=o;drawStage(true);drawPanel()};
+nameIn.addEventListener('focus',()=>push());
+nameIn.addEventListener('input',()=>{S={...S,name:nameIn.value.slice(0,12)};drawStage(false);if(tab==='tag')drawPanel()});
+
+const say=t=>{msgEl.textContent=t};
+const pv=$('#pv'),pvImg=$('#pvimg');let pvURL='',pvName='';
+function closePv(){pv.hidden=true;$('#save').focus()}
+$('#pvx').onclick=closePv;
+pv.addEventListener('click',e=>{if(e.target===pv)closePv()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pv.hidden)closePv()});
+$('#pvdl').onclick=()=>{try{const a=document.createElement('a');a.href=pvURL;a.download=pvName;document.body.appendChild(a);a.click();a.remove()}catch(e){say('내려받기가 안 돼요. 그림을 길게 눌러 저장하세요.')}};
+$('#pvpr').onclick=()=>{try{window.print()}catch(e){say('이 화면에서는 인쇄가 안 돼요.')}};
+const UA=navigator.userAgent||'',inApp=/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|BAND\//i.test(UA),isIOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const appName=/KAKAOTALK/i.test(UA)?'카카오톡':/Instagram/i.test(UA)?'인스타그램':/NAVER\(/i.test(UA)?'네이버 앱':/FBAN|FBAV/i.test(UA)?'페이스북':/Line\//i.test(UA)?'라인':/BAND\//i.test(UA)?'밴드':/DaumApps/i.test(UA)?'다음 앱':'다른 앱';
+const appTip={'카카오톡':'화면 오른쪽 아래 ⋮ 를 누르고 "다른 브라우저로 열기"를 골라 주세요.','인스타그램':'화면 오른쪽 위 ⋯ 를 누르고 "외부 브라우저에서 열기"를 골라 주세요.','네이버 앱':'화면 아래 ⋮ 를 누르고 "다른 브라우저로 열기"를 골라 주세요.'}[appName]||'메뉴(⋮ 또는 ⋯)에서 "다른 브라우저로 열기"나 "외부 브라우저에서 열기"를 골라 주세요.';
+if(inApp){$('#inapp').hidden=false;$('#inappMsg').textContent=`${appName} 안에서 열었어요. 여기서는 그림 저장이 막혀 있어요.`;
+ const u=/^https:\/\//.test(location.href)?location.href.split('#')[0]:'',a=$('#openext');
+ if(u&&appName==='카카오톡')a.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
+ else if(u&&/Android/i.test(UA))a.href='intent://'+u.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
+ else a.hidden=true;
+ $('#inappTip').textContent=(a.hidden?'':'버튼이 안 되면 ')+appTip;
+ $('#pvwarnMsg').textContent=$('#inappMsg').textContent;$('#pvwarnTip').textContent=$('#inappTip').textContent;const b2=$('#pvext');b2.href=a.getAttribute('href');b2.hidden=a.hidden}
+let pvFile=null;
+$('#pvsh').onclick=()=>{if(pvFile&&navigator.share)navigator.share({files:[pvFile]}).catch(()=>{})};
+$('#save').onclick=async()=>{
+ say('그림을 만드는 중이에요…');
+ try{
+  try{await Promise.race([Promise.all(build(S,{}).labels.map(L=>document.fonts.load(`${L.wt||400} 40px "${L.ff}"`,L.t))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  const c=document.createElement('canvas');c.width=640;c.height=800;
+  const B2=build(S,{});paint(c.getContext('2d'),640,800,merge(B2,CY),[0,0,W,H],B2.labels);
+  const blob=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('png')),'image/png'));
+  const name=`${(S.name.trim()||'나의').replace(/[\\/:*?"<>|]/g,'')||'나의'}_스키캐릭터.png`;
+  if(pvURL.startsWith('blob:'))try{URL.revokeObjectURL(pvURL)}catch(e){}
+  pvURL=URL.createObjectURL(blob);pvName=name;pvFile=null;try{pvFile=new File([blob],name,{type:'image/png'})}catch(e){}
+  const share=!inApp&&!!(pvFile&&navigator.canShare&&navigator.canShare({files:[pvFile]})),dl=$('#pvdl'),sh=$('#pvsh');
+  sh.hidden=!share;sh.textContent=isIOS?'사진 앱에 저장':'공유하기 (카톡 등)';
+  if(share&&isIOS){sh.className='btn save';dl.className='btn';dl.textContent='파일로 내려받기';dl.before(sh)}else{dl.className='btn save';dl.textContent='내려받기';sh.className='btn';sh.before(dl)}
+  $('#pvtip').textContent=isIOS?'"사진 앱에 저장"을 누르고 "이미지 저장"을 고르면 사진 앱에 들어가요. 그림을 길게 눌러 "사진 앱에 저장"을 눌러도 돼요.':/Android/i.test(UA)?'"내려받기"로 저장한 그림은 갤러리의 Download 앨범이나 내 파일 > 다운로드에 있어요. 안 되면 그림을 길게 누르고 "이미지 다운로드"를 누르세요.':'"내려받기"를 누르면 다운로드 폴더에 저장돼요. 그림에서 오른쪽 클릭해 "이미지를 다른 이름으로 저장"을 해도 돼요.';
+  pvImg.src=c.toDataURL('image/png');pvImg.alt=describe(S);$('#pvwarn').hidden=!inApp;pv.hidden=false;(share&&isIOS?sh:dl).focus();
+  say(inApp?`${appName} 안에서는 저장이 막혀 있어요. 위 노란 안내대로 크롬이나 사파리로 열어 주세요.`:'');
+ }catch(e){say('그림을 만들지 못했어요. 화면을 캡처해 주세요.')}
+};
+
+function start(data){
+ let st=data&&data.state;
+ if(!st){try{st=JSON.parse(localStorage.getItem('ski-avatar-pixel')||'null')}catch(e){}}
+ S=valid(st);nameIn.value=S.name;sizeCv();
+ drawTabs();drawPanel();drawStage(false);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{refresh();if(tab==='tag'||tab==='sign')drawPanel()});
+}
+start({});
+}
+}
+</script>
+</body>
+</html>
