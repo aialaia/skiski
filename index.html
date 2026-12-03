@@ -180,6 +180,7 @@ const choices=r=>r.colors?r.colors.map(c=>c[2]):(r.items||r.chips||(r.fonts?FONT
 const DEF={pose:'stand',face:'smile',cheek:'blush',skin:'#f6c7a1',hair:'bob',hairColor:'#2b2426',hat:'h_stripe',hatColor:'#3fb8ff',hatPat:'#f4f6f8',goggle:'up',lens:'#ff8a1f',frame:'#2a2d34',suit:'two',pattern:'flake',jacketColor:'#e8343a',pantsColor:'#1f5fd6',patColor:'#f4f6f8',glove:'mitten',gloveColor:'#ffd23f',neck:'none',neckColor:'#ffd23f',decor:'none',boots:'ski',bootsColor:'#f4f6f8',bootsAcc:'#8a94a3',gear:'ski',gearColor:'#ff7a1a',gearPat:'tip',gearPatColor:'#2a2d34',pole:'straight',poleColor:'#8a94a3',gripColor:'#2a2d34',bg:'day',tag:'wood',tagColor:'#a86b3c',tagText:'#ffffff',signWord:'',signStyle:'glass',signFont:'dohyeon',signColor:'#2a2d34',signText:'#ffffff',signOutline:true,tagFont:'jua',tagOutline:true,name:''};
 const TECH={bogen:'보겐',stem:'슈템 턴',parallel:'패러렐 턴',short:'숏턴',carve:'카빙 턴',tuck:'활강 자세',jump:'점프'};
 const isHelmet=h=>h==='helmet'||h.startsWith('h_');
+const SKIH=['h_ski','h_matte','h_two','h_brim','h_race'];
 const covers=h=>h!=='none'&&h!=='muff';
 const hatNoun=s=>isHelmet(s.hat)?'헬멧':({beanie:'털모자',beanie_bear:'곰돌이 털모자',trapper:'귀달이 모자',muff:'귀마개'}[s.hat]||'모자');
 const neckNoun=s=>({scarf:'목도리',warmer:'넥워머',bandana:'반다나',bow:'나비 리본'}[s.neck]||'목도리');
@@ -193,12 +194,12 @@ const TABS=[
   {k:'cheek',t:'얼굴 꾸미기',ov:{goggle:'none'},items:[['none','없음'],['blush','발그레'],['freckle','주근깨'],['band','반창고'],['star','별 스티커'],['nose','빨간 코']]},
   {k:'skin',t:'피부색',colors:SKIN}]},
  {id:'hair',label:'머리',crop:[14,4,36,40],rows:[
-  {k:'hair',t:'머리 모양',ov:{hat:'none',goggle:'none'},items:[['short','짧은 머리'],['bowl','바가지 머리'],['spiky','삐죽 머리'],['bob','단발머리'],['long','긴 머리'],['ponytail','포니테일'],['pigtails','양갈래 묶음'],['braid','땋은 머리'],['bun','똥머리'],['curly','곱슬머리']],note:s=>covers(s.hat)?'헬멧이나 모자를 쓰면 머리 윗부분은 가려져요.':''},
+  {k:'hair',t:'머리 모양',ov:{hat:'none',goggle:'none'},items:[['short','짧은 머리'],['buzz','스포츠 머리'],['bowl','바가지 머리'],['spiky','삐죽 머리'],['shaggy','더벅머리'],['side','옆 가르마'],['center','가운데 가르마'],['bob','단발머리'],['long','긴 머리'],['wavy','웨이브 머리'],['halfup','반묶음 머리'],['ponytail','포니테일'],['pigtails','양갈래 묶음'],['braid','땋은 머리'],['bun','똥머리'],['twinbun','양쪽 똥머리'],['curly','곱슬머리'],['afro','뽀글 파마']],note:s=>covers(s.hat)?'헬멧이나 모자를 쓰면 머리 윗부분은 가려져요.':''},
   {k:'hairColor',t:'머리 색',colors:HAIR,noun:'머리'}]},
  {id:'hat',label:'헬멧·모자',crop:[16,2,32,32],rows:[
-  {k:'hat',t:'무엇을 쓸까요?',items:[['helmet','기본 헬멧'],['h_vent','통풍구 헬멧'],['h_stripe','줄무늬 헬멧'],['h_bolt','번개 헬멧'],['h_star','별 헬멧'],['h_cat','고양이 귀 헬멧'],['h_dino','공룡 헬멧'],['h_visor','바이저 헬멧'],['beanie','방울 털모자'],['beanie_bear','곰돌이 털모자'],['trapper','귀달이 모자'],['muff','귀마개'],['none','안 쓰기']]},
+  {k:'hat',t:'무엇을 쓸까요?',items:[['h_ski','스키 헬멧'],['h_matte','무광 헬멧'],['h_two','투톤 헬멧'],['h_brim','챙 헬멧'],['h_race','레이싱 헬멧'],['helmet','기본 헬멧'],['h_vent','통풍구 헬멧'],['h_stripe','줄무늬 헬멧'],['h_bolt','번개 헬멧'],['h_star','별 헬멧'],['h_cat','고양이 귀 헬멧'],['h_dino','공룡 헬멧'],['h_visor','바이저 헬멧'],['beanie','방울 털모자'],['beanie_bear','곰돌이 털모자'],['trapper','귀달이 모자'],['muff','귀마개'],['none','안 쓰기']]},
   {k:'hatColor',t:'모자 색',colors:PAL,noun:hatNoun},
-  {k:'hatPat',t:'꾸밈 색 (줄·별·귀·방울)',colors:PAL,noun:'꾸밈'}]},
+  {k:'hatPat',t:'꾸밈 색 (투톤·줄·별·귀·방울)',colors:PAL,noun:'꾸밈'}]},
  {id:'goggle',label:'고글',crop:[20,8,24,24],rows:[
   {k:'goggle',t:'고글 모양',items:[['eyes','고글 쓰기'],['wide','와이드 고글'],['up','이마에 올리기'],['sun','선글라스'],['glasses','안경'],['none','안 쓰기']],note:s=>s.hat==='h_visor'?'바이저 헬멧에는 렌즈가 달려 있어서 고글을 따로 쓰지 않아요.':''},
   {k:'lens',t:'렌즈 색',colors:LENS,noun:'렌즈'},
@@ -388,15 +389,28 @@ const EDGE={
  ponytail:x=>x<=24||x>=39?22:Math.round(16+(38-x)*.28),
  pigtails:x=>x<=24||x>=39?23:Math.round(15+Math.abs(x+.5-32)*.55),
  braid:x=>x<=24||x>=39?24:Math.round(15+Math.abs(x+.5-32)*.55),
- bun:x=>x<=24||x>=39?23:Math.round(15+Math.abs(x+.5-32)*.55)};
+ bun:x=>x<=24||x>=39?23:Math.round(15+Math.abs(x+.5-32)*.55),
+ buzz:x=>x<=24||x>=39?19:16,
+ shaggy:x=>x<=24||x>=39?24:[20,19,21,20,19,21,20,20,21,19,20,21,19,20][x-25],
+ side:x=>x<=24?24:x>=39?21:Math.round(20-(x-25)*.48),
+ center:x=>x<=24||x>=39?25:Math.round(14.5+Math.abs(x+.5-32)*.7),
+ wavy:x=>x<=24||x>=39?26:Math.round(15+Math.abs(x+.5-32)*.55),
+ halfup:x=>x<=24?24:x>=39?26:Math.round(20-(x-25)*.3),
+ twinbun:x=>x<=24||x>=39?23:19};
+const EDGEF={buzz:hc=>(x,y)=>(x*2+y)%3===0?lt(hc,.16):null};
+const TUFTS=[[[24.5,14],[23.5,10],[27.5,12.5]],[[28.5,12.5],[30.5,8.5],[33,11.5]],[[34,12],[37.5,9],[38,13.5]]].map(poly);
 const HB={
  bob:and(ell(32,21,10.8,10.6),(x,y)=>y<=30),
- long:or(ell(32,21,10.8,10.6),rrect(22,22,41,44)),
+ long:or(ell(32,21,10.8,10.6),rrect(22,22,41,35)),
  ponytail:or(and(ell(32,20,9.8,8.8),(x,y)=>y<=24),ell(43.6,28,2.7,5.6)),
  pigtails:or(ell(20.8,25,2.6,3.6),ell(43.2,25,2.6,3.6)),
- curly:or(...[[22.5,22,3.3],[22.5,27,3],[25,15.5,3.5],[32,12.5,3.7],[39,15.5,3.5],[41.5,22,3.3],[41.5,27,3]].map(([x,y,r])=>ell(x,y,r,r)))};
+ curly:or(...[[22.5,22,3.3],[22.5,27,3],[25,15.5,3.5],[32,12.5,3.7],[39,15.5,3.5],[41.5,22,3.3],[41.5,27,3]].map(([x,y,r])=>ell(x,y,r,r))),
+ center:or(ell(32,21,10.6,10.4),rrect(22,22,41,32)),
+ wavy:or(ell(32,21,10.8,10.6),...[[22.2,24,3],[21.6,28.4,2.8],[22.4,32.4,2.6],[41.8,24,3],[42.4,28.4,2.8],[41.6,32.4,2.6]].map(([x,y,r])=>ell(x,y,r,r))),
+ halfup:or(ell(32,21,10.8,10.6),rrect(22,22,41,35)),
+ afro:or(ell(32,17.5,12,10.5),...[[21,12.5,3],[24.5,8.2,3.2],[32,6.6,3.4],[39.5,8.2,3.2],[43,12.5,3],[20.4,19,3],[43.6,19,3],[21.2,24.6,2.6],[42.8,24.6,2.6]].map(([x,y,r])=>ell(x,y,r,r)))};
 const curl=hc=>(x,y)=>(x*3+y*5)%7===0?dk(hc,.22):null;
-const HBF={curly:curl,ponytail:()=>(x,y)=>y===23&&x>=41&&x<=42?'#ff6fae':null,pigtails:()=>(x,y)=>y===22?'#ff6fae':null};
+const HBF={curly:curl,afro:curl,wavy:hc=>(x,y)=>y%4===1&&(x<=24||x>=39)?dk(hc,.18):null,ponytail:()=>(x,y)=>y===23&&x>=41&&x<=42?'#ff6fae':null,pigtails:()=>(x,y)=>y===22?'#ff6fae':null};
 const SPIKES=[[[23,16],[24,9],[28,13]],[[27,13],[29,7],[32,12]],[[31,12],[34,6],[36,12]],[[35,13],[39,8],[40,16]]].map(poly);
 
 function faceDraw(P,t){
@@ -443,7 +457,7 @@ function lowerBody(s,po,P){
 }
 function upperBody(s,po,P){
  const sk=s.skin,hc=s.hairColor,jc=s.jacketColor,pc=s.patColor,gc=s.gearColor,gp=s.gearPatColor,[hl,hr]=handsOf(s),cov=covers(s.hat);
- if(HB[s.hair])P.draw(HB[s.hair],tone(hc,{fn:HBF[s.hair]?HBF[s.hair](hc):null}));
+ if(HB[s.hair]){const low={afro:22,curly:21}[s.hair],hb=cov&&low?and(HB[s.hair],(x,y)=>y>=low):HB[s.hair];P.draw(hb,tone(hc,{fn:HBF[s.hair]?HBF[s.hair](hc):null}))}
  if(s.decor==='pack')P.draw(rrect(22,29,41,41),tone('#2ec4b6'));
  if(s.pose==='carry'&&s.gear==='ski'){for(const[x0,top]of[[44,13],[47,11]])P.draw(or(rect(x0,top,x0+2,top+43),ell(x0+1.5,top-.5,1.5,2.5)),tone(gc,{fn:gearFn(s.gearPat,gp,-(top+43),-(top-3),(x,y)=>-y)}));for(let x=44;x<=49;x++){P.set(x,35,'#2a2d34');P.set(x,36,'#2a2d34')}}
  if(s.pose==='carry'&&s.gear==='board'){P.draw(or(rect(43,16,50,50),ell(46.5,16,3.5,2.6),ell(46.5,50,3.5,2.6)),tone(gc,{fn:gearFn(s.gearPat,gp,-53,-13,(x,y)=>-y)}));for(let x=43;x<=50;x++)for(const y of[26,27,38,39])P.set(x,y,'#2a2d34')}
@@ -476,7 +490,12 @@ function upperBody(s,po,P){
  P.draw(or(ell(32,21.5,8.2,7.6),ell(23.6,23.5,1.5,1.7),ell(40.4,23.5,1.5,1.7)),{c:sk,d:dk(sk,.12)});
  P.dots([[23,23],[40,23]],dk(sk,.2));
  cheekDraw(P,s.cheek,sk);faceDraw(P,s.face);
- if(EDGE[s.hair]){const fr=and(HE,(x,y)=>y<=EDGE[s.hair](x));P.draw(s.hair==='spiky'&&!cov?or(fr,...SPIKES):fr,tone(hc))}
+ if(EDGE[s.hair]){const fr=and(HE,(x,y)=>y<=EDGE[s.hair](x)),ex={spiky:SPIKES,shaggy:TUFTS}[s.hair];P.draw(ex&&!cov?or(fr,...ex):fr,tone(hc,{fn:EDGEF[s.hair]?EDGEF[s.hair](hc):null}))}
+ if(s.hair==='center')P.dots([[31,12],[31,13],[31,14]],dk(hc,.35));
+ if(s.hair==='side')P.dots([[36,12],[36,13],[36,14]],dk(hc,.35));
+ if(s.hair==='afro')P.draw(or(and(ell(32,15.5,9.2,4.5),(x,y)=>y<=17),...[[24.5,18.3,2.2],[28,17,2.3],[32,16.6,2.4],[36,17,2.3],[39.5,18.3,2.2]].map(([x,y,r])=>ell(x,y,r,r))),tone(hc,{fn:curl(hc)}));
+ if(s.hair==='twinbun'&&!cov)for(const bx of[25,39]){P.draw(ell(bx,10.6,3,2.8),tone(hc));P.dots([[bx-2,13],[bx-1,13],[bx,13],[bx+1,13]],'#ff6fae')}
+ if(s.hair==='halfup'&&!cov){P.draw(poly([[28.5,11.5],[29.5,7.5],[32,9.5],[34.5,7.5],[35.5,11.5]]),tone(hc));P.dots([[30,11],[31,11],[32,11],[33,11]],'#ff6fae')}
  if(s.hair==='curly')P.draw(or(and(ell(32,16.5,9,5.5),(x,y)=>y<=19),...[[24,20,2.4],[27,18.5,2.4],[30.5,17.5,2.5],[33.5,17.5,2.5],[37,18.5,2.4],[40,20,2.4]].map(([x,y,r])=>ell(x,y,r,r))),tone(hc,{fn:curl(hc)}));
  if(s.hair==='bun'&&!cov){P.draw(ell(32,8.6,3.4,3),tone(hc));P.dots([[30,11],[31,11],[32,11],[33,11]],'#ff6fae')}
  if(s.face==='brave')P.dots([[26,19],[27,19],[28,20],[37,19],[36,19],[35,20]],'#2a2230');
@@ -484,7 +503,7 @@ function upperBody(s,po,P){
  if(s.hat==='h_cat')for(const[p,q]of[[[[22,15],[24,5],[30,11]],[[24,12],[24.6,8],[27.5,11]]],[[[42,15],[40,5],[34,11]],[[40,12],[39.4,8],[36.5,11]]]]){P.draw(poly(p),tone(hk));P.draw(poly(q),{c:hp,line:false})}
  if(s.hat==='h_dino')for(const[c,b]of[[25.5,13.8],[29.5,12],[34.5,12],[38.5,13.8]])P.draw(poly([[c-2.2,b],[c,b-4.6],[c+2.2,b]]),tone(hp));
  if(s.hat==='beanie_bear')for(const x of[24,40])P.draw(ell(x,11,2.7,2.7),tone(hk,{fn:(px,py)=>Math.abs(px+.5-x)<1.2&&Math.abs(py+.5-11)<1.2?hp:null}));
- if(isHelmet(s.hat)){
+ if(isHelmet(s.hat)&&!SKIH.includes(s.hat)){
   P.draw(or(and(ell(32,19.8,10.4,9.6),(x,y)=>y<=20),rrect(22,18,24,25),rrect(39,18,41,25)),tone(hk,{fn:s.hat==='h_stripe'?(x,y)=>(x===31||x===32)&&y<=20?hp:null:null}));
   if(s.hat==='helmet'||s.hat==='h_cat')P.dots([[29,11],[34,11],[29,12],[34,12]],dk(hk,.3));
   if(s.hat==='h_vent'){for(const x0 of[22,38])P.draw(rrect(x0,18,x0+3,26),tone('#2a2d34'));P.dots([[28,11],[28,12],[28,13],[29,11],[29,12],[29,13],[34,11],[34,12],[34,13],[35,11],[35,12],[35,13],[24,16],[25,16],[38,16],[39,16]],'#2a2d34')}
@@ -492,6 +511,22 @@ function upperBody(s,po,P){
   if(s.hat==='h_bolt')P.stamp(35,sy,['..yy','.yy.','yyyy','.yy.','yy..'],hp);
   if(s.hat==='h_star')P.stamp(34,sy,['..y..','.yyy.','yyyyy','.yyy.','.y.y.'],hp);
   if(s.hat==='h_visor'){const lc=s.lens;P.draw(rrect(24,18,39,24),{c:lc,d:dk(lc,.3),l:lt(lc,.35),fn:(x,y)=>(x+y)%7<2?lt(lc,.65):null})}
+ }
+ if(SKIH.includes(s.hat)){
+  const race=s.hat==='h_race',matte=s.hat==='h_matte',two=s.hat==='h_two',strap='#1d1f25';
+  const edge=x=>x<=23||x>=40?24:18+Math.round((x+.5-32)**2/22);
+  if(!race)for(const x0 of[21,39])P.draw(rrect(x0,22,x0+3,27),{c:'#363a44',d:'#24272e',l:'#4b505c'});
+  line(24,28,29,29,(x,y)=>P.set(x,y,strap));line(39,28,34,29,(x,y)=>P.set(x,y,strap));
+  const T=matte?{c:hk,d:dk(hk,.13),l:lt(hk,.07)}:tone(hk),T2=tone(hp);
+  const dome=and(ell(32,19.6,10.6,10),(x,y)=>y<=edge(x)),shell=race?or(dome,rrect(21,20,24,27),rrect(39,20,42,27)):dome;
+  P.draw(shell,{...T,fn:(x,y,c)=>{const low=two&&y>=16;if(!race&&!shell.f(x,y+1))return dk(low?hp:hk,.34);if(low)return c===T.d?T2.d:c===T.l?T2.l:hp;return null}});
+  if(race)P.dots([[22,24],[41,24]],dk(hk,.38));
+  if(s.hat==='h_brim')P.draw(S2((x,y)=>x>=24&&x<=39&&y>=edge(x)-1&&y<=edge(x),[24,16,39,21]),{c:dk(hk,.08),d:dk(hk,.32),l:lt(hk,.3)});
+  const vent=dk(hk,.42);
+  if(s.hat==='h_ski'||s.hat==='h_brim')P.dots([[28,11],[28,12],[30,10],[30,11],[33,10],[33,11],[35,11],[35,12]],vent);
+  if(matte)P.dots([[28,11],[28,12],[31,10],[32,10],[31,11],[32,11],[35,11],[35,12]],vent);
+  if(two)P.dots([[29,10],[29,11],[34,10],[34,11]],vent);
+  if(!matte)P.dots(race?[[24,15],[24,14],[25,13],[26,12],[27,11]]:[[25,14],[26,13],[27,12]],lt(hk,.6));
  }
  if(s.hat==='beanie'||s.hat==='beanie_bear'){
   P.draw(and(ell(32,18.6,9.6,8.4),(x,y)=>y<=17),tone(hk,{fn:s.hat==='beanie'?(x,y)=>y===12||y===13?hp:null:null}));
